@@ -15,7 +15,7 @@ const projectPaths = [
   '/folio',
 ]
 
-const focusPaths = ['/?focus=ai', '/?focus=data', '/?focus=software']
+const focusPaths = ['/?focus=ai', '/?focus=software']
 
 async function expectImageLoaded(image: Locator) {
   await image.scrollIntoViewIfNeeded()
@@ -460,33 +460,17 @@ test('recruiters can choose a discipline, reload it and reset the view', async (
     'AI-Powered CRM Analytics & Recommendation System',
   ])
   await page.getByRole('button', { name: 'Toon minder projecten' }).click()
-  await page.getByRole('link', { name: 'Bekijk dataprojecten', exact: true }).click()
-  await expect(page).toHaveURL(/\?focus=data#work$/)
-  await expect(page).toHaveTitle('Kaan Bas')
   const work = page.locator('#work')
   const skills = page.locator('#skills')
   const projectFilters = page.getByRole('navigation', { name: 'Filter projecten op vakgebied' })
-  await expect(work.getByRole('heading', { level: 3 }).first()).toHaveText(
-    'AI-Powered CRM Analytics & Recommendation System',
-  )
-  await expect(work.getByRole('link', { name: 'Bekijk de casestudy' })).toHaveCount(0)
-  await expect(skills.getByRole('heading', { level: 3 })).toHaveCount(1)
-  await expect(skills.getByRole('heading', { name: 'Data & Machine Learning' })).toBeVisible()
+  await expect(projectFilters.getByRole('link')).toHaveText(['Alles', 'AI Engineering', 'Software Engineering'])
+  await expect(skills.getByRole('heading', { level: 3 })).toHaveCount(2)
+  await expect(skills.locator('[data-area="ai"]')).toContainText('Machine Learning')
+  await page.getByRole('link', { name: 'Bekijk softwareprojecten', exact: true }).click()
   await page.reload()
-  await expect(
-    projectFilters.getByRole('link', { name: 'Data & Machine Learning' }),
-  ).toHaveAttribute('aria-current', 'true')
-  const dataProjectCardBounds = await work.locator('.selected-projects .project-card').first().boundingBox()
-  expect(dataProjectCardBounds).not.toBeNull()
-  expect(dataProjectCardBounds!.width).toBeCloseTo(normalProjectCardWidth, 0)
-  await work.screenshot({ path: `.artifacts/focus-data-${testInfo.project.name}.png` })
-  await work
-    .getByRole('link', { name: 'Bekijk project: AI-Powered CRM Analytics & Recommendation System', exact: true })
-    .click()
-  await expect(page).toHaveURL(/idcp\?focus=data$/)
-  await page.getByRole('link', { name: 'Terug naar projecten' }).click()
-  await expect(page).toHaveURL(/\?focus=data#work$/)
-  await expect(work.getByRole('link', { name: 'Bekijk de casestudy' })).toHaveCount(0)
+  await expect(projectFilters.getByRole('link', { name: 'Software Engineering', exact: true })).toHaveAttribute('aria-current', 'true')
+  await expect(skills).toContainText('SQL')
+  await expect(skills).toContainText('MongoDB')
 
   await projectFilters.getByRole('link', { name: 'Software Engineering', exact: true }).click()
   await expect(work.getByRole('heading', { name: 'Projecten', exact: true })).toBeVisible()
@@ -499,6 +483,7 @@ test('recruiters can choose a discipline, reload it and reset the view', async (
   const softwareProjectCardBounds = await softwareProjectCard.boundingBox()
   expect(softwareProjectCardBounds).not.toBeNull()
   expect(softwareProjectCardBounds!.width).toBeCloseTo(normalProjectCardWidth, 0)
+  await work.screenshot({ path: `.artifacts/focus-software-${testInfo.project.name}.png` })
   await work.getByRole('button', { name: 'Open fotogalerij van Loods 5-webshop' }).click()
   const loods5Gallery = page.getByRole('dialog', { name: 'Projectbeelden van Loods 5-webshop' })
   await expect(loods5Gallery.getByText('Webshop homepage')).toBeVisible()
@@ -550,7 +535,7 @@ test('recruiters can choose a discipline, reload it and reset the view', async (
     .getByRole('link', { name: 'Alles', exact: true })
     .click()
   await expect(page).toHaveURL('/#skills')
-  await expect(skills.getByRole('heading', { level: 3 })).toHaveCount(3)
+  await expect(skills.getByRole('heading', { level: 3 })).toHaveCount(2)
   await page.goBack()
   await expect(page).toHaveURL(/\?focus=ai#skills$/)
   await expect(skills.getByRole('heading', { level: 3 })).toHaveCount(1)

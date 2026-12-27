@@ -11,7 +11,7 @@ export const profile = {
   name: 'Kaan Bas',
   headline: 'Technologie vertalen naar impact',
   introduction:
-    'Afgestudeerd in HBO-ICT met ervaring in AI, Software Engineering en Data. Gedreven om technologie te vertalen naar praktische en slimme oplossingen.',
+    'Afgestudeerd in HBO-ICT met ervaring in AI Engineering en Software Engineering. Gedreven om technologie te vertalen naar praktische en slimme oplossingen.',
   email: 'kaan.bas762@gmail.com',
   linkedin: 'https://www.linkedin.com/in/kaan-bas-62225a420',
   github: 'https://github.com/Kaan-Bas',
@@ -26,7 +26,7 @@ export const navigation = [
   { label: 'Contact', id: 'contact' },
 ] as const
 
-export type FocusArea = 'ai' | 'data' | 'software'
+export type FocusArea = 'ai' | 'software'
 export type FocusFilter = 'all' | FocusArea
 
 export function focusUrl(focus: FocusFilter, section: (typeof navigation)[number]['id'] = 'work') {
@@ -44,7 +44,7 @@ export const focusAreas = [
     title: 'AI Engineering',
     introduction:
       'Tijdens mijn afstudeerstage bij Siemens ontwikkelde ik een LLM-workflow voor offerteverwerking, met Python-validatie en menselijke controle. Mijn focus ligt op praktische AI-toepassingen.',
-    workDescription: 'LLM-extractie, procesautomatisering en gebruikersondersteuning met AI.',
+    workDescription: 'Generatieve AI, AI-agents, machine learning en procesautomatisering.',
   },
   {
     id: 'software',
@@ -54,13 +54,6 @@ export const focusAreas = [
     workDescription:
       'Frontend- en backendontwikkeling, API-endpoints en database- en CMS-koppelingen, toegepast aan de Loods 5-webshop.',
   },
-  {
-    id: 'data',
-    title: 'Data & Machine Learning',
-    introduction:
-      'Tijdens mijn AI Engineering-minor werkte ik bij IDCP aan CRM-data-analyse en aanbevelingssystemen in Python, met content-based, collaborative en hybrid filtering.',
-    workDescription: 'Datavoorbereiding, analyse, classificatie en aanbevelingssystemen in Python.',
-  },
 ] as const
 
 export const pillars = [
@@ -69,7 +62,7 @@ export const pillars = [
     number: '01',
     title: 'AI Engineering',
     description:
-      'Generatieve AI, Retrieval-Augmented Generation (RAG) en AI-agents toepassen om informatie te verwerken en processen te automatiseren.',
+      'Generatieve AI, Retrieval-Augmented Generation (RAG), AI-agents en machine learning toepassen om praktische oplossingen te bouwen.',
     linkLabel: 'Bekijk AI-projecten',
   },
   {
@@ -77,16 +70,8 @@ export const pillars = [
     number: '02',
     title: 'Software Engineering',
     description:
-      'Front-end- en back-endontwikkeling, API-integraties en CI/CD voor het bouwen van applicaties.',
+      'Front-end- en back-endontwikkeling, databases, API-integraties en CI/CD voor het bouwen van applicaties.',
     linkLabel: 'Bekijk softwareprojecten',
-  },
-  {
-    id: 'data',
-    number: '03',
-    title: 'Data & Machine Learning',
-    description:
-      'Werken met databases, data verwerken en analyseren, en machine learning toepassen.',
-    linkLabel: 'Bekijk dataprojecten',
   },
 ] as const
 
@@ -230,8 +215,8 @@ export const projects: Project[] = [
       'OpenAI API',
       'Function Calling',
     ],
-    focusAreas: ['data', 'software', 'ai'],
-    previewAreas: ['data', 'software'],
+    focusAreas: ['ai', 'software'],
+    previewAreas: ['ai', 'software'],
     topics: ['Recommendation Systems', 'Data-analyse', 'Full-stack development', 'Generatieve AI'],
     previewTags: ['Python', 'Machine Learning', 'Recommendation Systems', 'pandas', 'Spring Boot'],
     overviewTitle: 'Van historische CRM-data naar bruikbare klantinzichten.',
@@ -707,32 +692,31 @@ export const skillGroups: { area: FocusArea; title: string; skills: string[] }[]
       'Tool calling',
       'Prompt Engineering',
       'Embeddings',
-      'Semantisch zoeken (FAISS)',
+      'Machine Learning',
     ],
   },
   {
     area: 'software',
     title: 'Software Engineering',
-    skills: ['Python', 'Java', 'JavaScript', 'REST APIs', 'JSON', 'Git', 'GitLab CI/CD'],
-  },
-  {
-    area: 'data',
-    title: 'Data & Machine Learning',
     skills: [
       'Python',
-      'SQL',
-      'NoSQL',
-      'pandas',
-      'NumPy',
-      'scikit-learn',
-      'Machine Learning',
-      'Data-analyse',
-      'Power BI',
+      'Java',
+      'JavaScript',
+      'TypeScript',
+      'React',
+      'Spring Boot',
+      'REST APIs',
+      'JSON',
+      'MySQL',
+      'PostgreSQL',
+      'MongoDB',
+      'Git',
+      'GitLab CI/CD',
     ],
   },
 ]
 
 export const about = [
-  'Ik ben recent afgestudeerd in HBO-ICT: Software Engineering aan de Hogeschool van Amsterdam. Hierbij heb ervaring opgebouwd in verschillende ICT vakgebieden. Ten eerste heb ik een sterke basis opgebouwd met Software Engineering. Tijdens mijn studie groeide ook mijn interesse in AI en data. Om mij verder in deze richtingen te ontwikkelen, volgde ik de minor Data Driven Business - AI Engineering. Hierdoor heb ik mijn kennis op het gebied van softwareontwikkeling verder kunnen uitbreiden en mij verdiept in de mogelijkheden van AI en datagedreven oplossingen.',
+  'Ik ben recent afgestudeerd in HBO-ICT: Software Engineering aan de Hogeschool van Amsterdam. Mijn basis ligt in softwareontwikkeling. Tijdens mijn studie groeide mijn interesse in AI. Om mij hierin verder te ontwikkelen, volgde ik de minor Data Driven Business - AI Engineering. Daarmee heb ik mijn softwarekennis aangevuld met ervaring in generatieve AI en machine learning voor praktische toepassingen.',
   'Wat mij motiveert, is het oplossen van complexe problemen en het bouwen van oplossingen die daadwerkelijk werken en waarde toevoegen. Ik vind het interessant om logica en technologie te combineren om praktische uitdagingen aan te pakken. Daarnaast ben ik nieuwsgierig naar nieuwe technologieën en verdiep ik mij graag in hoe deze werken en hoe ze toegepast kunnen worden. Ik blijf mezelf graag ontwikkelen en zoek naar mogelijkheden om mijn kennis te verbreden en nieuwe ideeën om te zetten in werkende oplossingen.',
 ]

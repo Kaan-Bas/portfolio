@@ -66,7 +66,7 @@ Start in **`src/data/portfolio.ts`**:
 
 The contact email and social links are used throughout the site. Clear a social URL to show a labelled placeholder; an empty GitHub URL hides that optional link.
 
-Recruiters can choose a discipline from the technical-background cards or use the project and skill filters. The choice is preserved in the URL, for example `/?focus=data#work`, so it survives reloads, remains selected when returning from a case study and can be shared. AI shows Siemens, Folio and IDCP; data shows IDCP; software shows Folio, Loods 5 and IDCP. `Alles` restores the full overview. The three profile cards remain visible in every view.
+Recruiters can choose a discipline from the technical-background cards or use the project and skill filters. The choice is preserved in the URL, for example `/?focus=ai#work`, so it survives reloads, remains selected when returning from a case study and can be shared. AI shows Siemens, Folio and IDCP; software shows Folio, Loods 5 and IDCP. Machine learning belongs to AI Engineering; SQL and MongoDB belong to Software Engineering. `Alles` restores the full overview. The two profile cards remain visible in every view.
 
 The hero uses `src/components/CodeVisual.tsx`: a decorative SVG with abstract coding symbols, layered panels and a subtle dot grid. It has no project-specific meaning, contains no actual source code and is hidden from assistive technology. Its styles are in `.code-visual` in `src/styles.css`.
 

@@ -4,7 +4,6 @@ import {
   Braces,
   ChevronDown,
   ChevronUp,
-  Database,
   GraduationCap,
   Sparkles,
 } from 'lucide-react'
@@ -32,7 +31,6 @@ import { useFocus } from '../hooks/useFocus'
 const areaIcons: Record<FocusArea, typeof Sparkles> = {
   ai: Sparkles,
   software: Braces,
-  data: Database,
 }
 const previewProjectSlugs = ['folio', 'loods5']
 const homeProjects = [
@@ -99,10 +97,12 @@ export default function Home() {
               const Icon = areaIcons[pillar.id]
               return (
                 <article className="pillar" data-area={pillar.id} key={pillar.id}>
-                  <div className="pillar-top">
-                    <Icon size={23} aria-hidden="true" />
+                  <div className="pillar-heading">
+                    <span className="pillar-top">
+                      <Icon size={23} aria-hidden="true" />
+                    </span>
+                    <h3>{pillar.title}</h3>
                   </div>
-                  <h3>{pillar.title}</h3>
                   <p>{pillar.description}</p>
                   <Link className="pillar-link" to={focusUrl(pillar.id)}>
                     {pillar.linkLabel}
