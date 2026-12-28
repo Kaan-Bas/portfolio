@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Braces,
+  Check,
   ChevronDown,
   GraduationCap,
   Linkedin,
@@ -214,18 +215,46 @@ function Skills() {
         <h2 id="skills-title">Vaardigheden</h2>
         <FocusFilters focus={focus} section="skills" />
       </div>
-      {skillGroups
-        .filter((group) => focus === 'all' || group.area === focus)
-        .map((group) => (
-          <article className="skill-group" data-area={group.area} key={group.title}>
-            <h3>{group.title}</h3>
-            <ul>
-              {group.skills.map((skill) => (
-                <li key={skill}>{skill}</li>
-              ))}
-            </ul>
-          </article>
-        ))}
+      <div className="skill-groups">
+        {skillGroups
+          .filter((group) => focus === 'all' || group.area === focus)
+          .map(({ area, title, description, skills, tools }) => {
+            const Icon = areaIcons[area]
+            return (
+              <article className="skill-group" data-area={area} key={area}>
+                <div>
+                  <h3>
+                    <Icon size={28} strokeWidth={1.7} aria-hidden="true" />
+                    {title}
+                  </h3>
+                  <p>{description}</p>
+                  <ul className="skill-list">
+                    {skills.map((skill) => (
+                      <li key={skill}>
+                        <Check size={17} aria-hidden="true" />
+                        {skill}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <ul className="skill-tools" aria-label={`Technologieën voor ${title}`}>
+                  {tools.map(({ name, icon }) => (
+                    <li key={name}>
+                      <img
+                        src={`/skills/${icon}.svg`}
+                        alt=""
+                        width="34"
+                        height="34"
+                        loading="lazy"
+                      />
+                      {name}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            )
+          })}
+      </div>
     </section>
   )
 }
@@ -235,9 +264,9 @@ export default function Home() {
     <main id="main-content" className="home-page" tabIndex={-1}>
       <Introduction />
       <Work />
+      <Skills />
       <About />
       <Experience />
-      <Skills />
       <Contact />
     </main>
   )

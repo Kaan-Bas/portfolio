@@ -8,18 +8,9 @@ import { useFocus } from '../hooks/useFocus'
 function Wordmark({ onClick }: { onClick?: () => void }) {
   return (
     <Link className="wordmark" to="/" onClick={onClick}>
-      <svg viewBox="0 0 52 34" width="44" height="29" aria-hidden="true" fill="currentColor">
-        <path d="M0 0h8v13L19 0h10L14 17l15 17H19L8 21v13H0Z" />
-        <path
-          className="accent"
-          fillRule="evenodd"
-          d="M27 0h13c11 0 15 11 8 16 8 5 5 18-7 18H27v-6l-9-11 9-11Zm7 7v7h5c6 0 6-7 0-7Zm0 13v7h6c6 0 6-7 0-7Z"
-        />
-      </svg>
+      <img src="/favicon.svg" width="48" height="48" alt="" />
       {profile.name}
-      <span className="accent" aria-hidden="true">
-        .
-      </span>
+      <span aria-hidden="true">.</span>
     </Link>
   )
 }

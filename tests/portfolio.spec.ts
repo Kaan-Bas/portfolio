@@ -34,7 +34,9 @@ test('recruiter flow: homepage → Siemens → work → contact', async ({ page 
     page.getByRole('heading', { name: 'Vertalen van technologie naar impact.', level: 1 }),
   ).toBeVisible()
   const projectHeading = page.getByRole('heading', { name: 'Projecten', exact: true })
-  await expect(projectHeading).not.toBeInViewport()
+  if (!test.info().project.use.isMobile) {
+    await expect(projectHeading).toBeInViewport({ ratio: 1 })
+  }
   await expect(page.locator('[data-project="siemens"]')).not.toBeInViewport()
   await page.getByRole('link', { name: 'Bekijk mijn projecten' }).click()
   await expect(page).toHaveURL(/#work$/)
@@ -427,6 +429,26 @@ test('project case studies offer numbered navigation and shareable section links
   }
 })
 
+test('skills follow projects and pair examples with local technology icons', async ({ page }) => {
+  await page.goto('/#skills')
+  const skills = page.locator('#work + #skills')
+  await expect(skills.getByRole('heading', { name: 'Vaardigheden' })).toBeInViewport()
+  await expect(skills.locator('[data-area="ai"]')).toContainText('Folio')
+  await expect(skills.locator('[data-area="software"]')).toContainText('IDCP')
+  await expect(skills.locator('[data-area="ai"] .skill-tools li')).toHaveText([
+    'Python', 'OpenAI', 'Gemini', 'Claude',
+    'Copilot Studio', 'LangChain', 'pandas', 'scikit-learn',
+  ])
+  await expect(skills.locator('[data-area="software"] .skill-tools li')).toHaveText([
+    'Java', 'Spring Boot', 'JavaScript', 'TypeScript',
+    'Node.js', 'React', 'HTML', 'CSS',
+    'PostgreSQL', 'MySQL', 'Docker', 'Git',
+  ])
+  const icons = skills.locator('.skill-tools img')
+  await expect(icons).toHaveCount(20)
+  for (const icon of await icons.all()) await expectImageLoaded(icon)
+})
+
 test('Folio is discoverable through the overview and relevant filters with an honest case study', async ({
   page,
 }, testInfo) => {
@@ -528,12 +550,12 @@ test('recruiters can choose a discipline, reload it and reset the view', async (
   const projectFilters = page.getByRole('navigation', { name: 'Filter projecten op vakgebied' })
   await expect(projectFilters.getByRole('link')).toHaveText(['Alles', 'AI Engineering', 'Software Engineering'])
   await expect(skills.getByRole('heading', { level: 3 })).toHaveCount(2)
-  await expect(skills.locator('[data-area="ai"]')).toContainText('Machine Learning')
+  await expect(skills.locator('[data-area="ai"]')).toContainText('machine learning')
   await page.getByRole('link', { name: 'Bekijk softwareprojecten', exact: true }).click()
   await page.reload()
   await expect(projectFilters.getByRole('link', { name: 'Software Engineering', exact: true })).toHaveAttribute('aria-current', 'true')
   await expect(skills).toContainText('SQL')
-  await expect(skills).toContainText('MongoDB')
+  await expect(skills).toContainText('Docker')
 
   await projectFilters.getByRole('link', { name: 'Software Engineering', exact: true }).click()
   await expect(work.getByRole('heading', { name: 'Projecten', exact: true })).toBeVisible()

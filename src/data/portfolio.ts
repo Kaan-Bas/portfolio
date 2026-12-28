@@ -11,7 +11,7 @@ export const profile = {
   name: 'Kaan Bas',
   availability: 'Open voor een startersfunctie',
   introduction:
-    'Ik bouw webapplicaties en gebruik AI om handmatig werk te verminderen. Bij Siemens ontwikkelde ik een prototype dat offerteaanvragen automatisch verwerkt.',
+    'Ik heb ervaring met software engineering en AI. Het liefst bouw ik zelf aan een idee, probeer ik verschillende dingen uit en ontdek ik gaandeweg wat werkt.',
   email: 'kaan.bas762@gmail.com',
   linkedin: 'https://www.linkedin.com/in/kaan-bas-62225a420',
   github: 'https://github.com/Kaan-Bas',
@@ -20,9 +20,9 @@ export const profile = {
 
 export const navigation = [
   { label: 'Projecten', id: 'work' },
+  { label: 'Vaardigheden', id: 'skills' },
   { label: 'Over mij', id: 'about' },
   { label: 'Ervaring', id: 'experience' },
-  { label: 'Vaardigheden', id: 'skills' },
   { label: 'Contact', id: 'contact' },
 ] as const
 
@@ -43,13 +43,13 @@ export const focusAreas = [
     id: 'ai',
     title: 'AI Engineering',
     introduction:
-      'Bij Siemens ontwikkelde ik een prototype dat met een taalmodel gegevens uit offerteaanvragen haalt. Python controleert de uitkomst en markeert twijfelgevallen voor een medewerker.',
+      'Met mijn achtergrond in software engineering ben ik vooral benieuwd naar wat AI mogelijk maakt. Dat ontdek ik het liefst door zelf te bouwen en te experimenteren.',
   },
   {
     id: 'software',
     title: 'Software Engineering',
     introduction:
-      'Ik ontwikkel webapplicaties van frontend tot database. Tijdens mijn stage bij Endeavour werkte ik aan de Loods 5-webshop en koppelde ik de frontend aan het CMS en de database.',
+      'Wat ik leuk vind aan software engineering is dat ik een idee zelf kan uitwerken tot iets dat werkt. Daarbij combineer ik graag mijn ervaring met softwareontwikkeling en AI.',
   },
 ] as const
 
@@ -742,41 +742,57 @@ export const education = {
   minorPeriod: '2025–2026',
 }
 
-export const skillGroups: { area: FocusArea; title: string; skills: string[] }[] = [
+export const skillGroups = [
   {
     area: 'ai',
     title: 'AI Engineering',
+    description:
+      'Ik bouw AI-toepassingen waarin je antwoorden kunt controleren. Stel je in Folio een vraag over een pdf, dan zie je meteen welke passages het antwoord onderbouwen.',
     skills: [
-      'Python',
-      'Large Language Models',
-      'Retrieval-Augmented Generation (RAG)',
-      'AI-agents',
-      'Tool calling',
-      'Prompt Engineering',
-      'Embeddings',
-      'Machine Learning',
+      'Taalmodellen (LLM’s) en prompt engineering',
+      'RAG, embeddings en semantisch zoeken',
+      'AI-agents bouwen met Copilot Studio en LangChain',
+      'Data-analyse en machine learning met Python',
+    ],
+    tools: [
+      { name: 'Python', icon: 'python' },
+      { name: 'OpenAI', icon: 'openai' },
+      { name: 'Gemini', icon: 'gemini-color' },
+      { name: 'Claude', icon: 'claude-color' },
+      { name: 'Copilot Studio', icon: 'copilot-studio' },
+      { name: 'LangChain', icon: 'langchain-color' },
+      { name: 'pandas', icon: 'pandas' },
+      { name: 'scikit-learn', icon: 'scikitlearn' },
     ],
   },
   {
     area: 'software',
     title: 'Software Engineering',
+    description:
+      'Ik bouw webapplicaties van interface tot database. Voor IDCP werkte ik aan een assistent die via een Spring Boot API klantgegevens ophaalt en in React toont.',
     skills: [
-      'Python',
-      'Java',
-      'JavaScript',
-      'TypeScript',
-      'React',
-      'Spring Boot',
-      'REST APIs',
-      'JSON',
-      'MySQL',
-      'PostgreSQL',
-      'MongoDB',
-      'Git',
-      'GitLab CI/CD',
+      'REST API’s bouwen met Spring Boot en Node.js',
+      'React-interfaces met JavaScript en TypeScript',
+      'Responsieve pagina’s met HTML en CSS',
+      'Relationele databases ontwerpen en SQL schrijven',
+      'Werken met Docker, Git en GitLab CI/CD',
+    ],
+    tools: [
+      { name: 'Java', icon: 'java' },
+      { name: 'Spring Boot', icon: 'springboot' },
+      { name: 'JavaScript', icon: 'javascript' },
+      { name: 'TypeScript', icon: 'typescript' },
+      { name: 'Node.js', icon: 'nodejs' },
+      { name: 'React', icon: 'react' },
+      { name: 'HTML', icon: 'html5' },
+      { name: 'CSS', icon: 'css3' },
+      { name: 'PostgreSQL', icon: 'postgresql' },
+      { name: 'MySQL', icon: 'mysql' },
+      { name: 'Docker', icon: 'docker' },
+      { name: 'Git', icon: 'git' },
     ],
   },
-]
+] as const
 
 export const about = [
   'Ik ben Kaan, afgestudeerd in HBO-ICT aan de Hogeschool van Amsterdam. Ik begon met softwareontwikkeling. Tijdens mijn minor Data Driven Business ontdekte ik hoe ik machine learning en generatieve AI in mijn applicaties kon gebruiken.',

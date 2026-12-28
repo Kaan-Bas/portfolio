@@ -232,14 +232,16 @@ section[tabindex='-1']:focus {
 .wordmark {
   display: inline-flex;
   align-items: center;
+  color: var(--coffee);
   font-family: var(--heading);
   font-size: 23px;
   font-weight: 780;
   letter-spacing: -0.055em;
   white-space: nowrap;
 }
-.wordmark svg {
-  margin-right: 12px;
+.wordmark img {
+  height: auto;
+  margin-right: 9px;
 }
 .nav-links {
   display: flex;
@@ -270,8 +272,10 @@ section[tabindex='-1']:focus {
   gap: clamp(42px, 5vw, 80px);
   align-content: center;
   align-items: center;
-  min-height: calc(100vh - var(--header-height) - min(6vh, 5.5vw));
-  min-height: calc(100dvh - var(--header-height) - min(6dvh, 5.5vw));
+  /* Leave room for the projects heading above the fold. */
+  --work-preview: clamp(70px, 4.64vw + 28px, 96px);
+  min-height: calc(100vh - var(--header-height) - var(--work-preview));
+  min-height: calc(100dvh - var(--header-height) - var(--work-preview));
   padding-block: clamp(26px, 3.6vw, 54px);
 }
 .hero-copy {
@@ -390,7 +394,8 @@ section[tabindex='-1']:focus {
 
 /* Project overview */
 #work {
-  padding-top: clamp(44px, 5.5vw, 84px);
+  padding-top: 12px;
+  scroll-margin-top: 16px;
 }
 #work .section-heading {
   margin-bottom: 34px;
@@ -780,33 +785,90 @@ h3 a:hover,
 .skills-section {
   border-top: 1px solid var(--line);
 }
-.skill-group {
+.skill-groups {
   display: grid;
-  align-items: baseline;
-  grid-template-columns: 30% minmax(0, 1fr);
-  gap: 26px;
+  gap: 24px;
 }
-.skill-group + .skill-group {
-  margin-top: 30px;
-  padding-top: 30px;
-  border-top: 1px solid var(--line);
+.skill-group {
+  --skill-color: var(--accent);
+  --skill-tint: var(--accent-surface);
+  display: grid;
+  gap: 30px;
+  padding: clamp(24px, 3vw, 42px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
 }
-.skill-group ul {
+.skill-group[data-area='software'] {
+  --skill-color: var(--leaf);
+  --skill-tint: var(--leaf-surface);
+}
+.skill-group h3 {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.skill-group h3 svg {
+  box-sizing: content-box;
+  padding: 11px;
+  border-radius: 12px;
+  background: var(--skill-tint);
+  color: var(--skill-color);
+}
+.skill-group p {
+  margin-block: 20px 24px;
+  color: var(--muted);
+  font-size: 17px;
+}
+.skill-list {
+  display: grid;
   gap: 10px;
 }
-.skill-group li {
-  border-radius: 7px;
-  background: var(--accent-surface);
-  color: #693e28;
-  padding: 10px 15px;
-  font-size: 15px;
+.skill-list li {
+  display: flex;
+  gap: 10px;
+  line-height: 1.5;
   font-weight: 500;
 }
-.skill-group[data-area='software'] li {
-  color: #344c35;
-  background: var(--leaf-surface);
+.skill-list svg {
+  margin-top: 0.2em;
+  color: var(--skill-color);
+}
+.skill-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 26px;
+  border-top: 1px solid var(--line);
+  padding-top: 30px;
+}
+.skill-tools li {
+  flex: 0 0 25%;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 550;
+  text-align: center;
+}
+.skill-tools img {
+  object-fit: contain;
+}
+@media (min-width: 990px) {
+  .skill-group {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .skill-tools {
+    align-self: stretch;
+    align-content: center;
+    padding: 22px 0 22px 30px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    row-gap: 36px;
+  }
 }
 
 /* Contact */
@@ -941,8 +1003,8 @@ h3 a:hover,
   .wordmark {
     font-size: 21px;
   }
-  .wordmark svg {
-    width: 36px;
+  .wordmark img {
+    width: 40px;
     margin-right: 8px;
   }
   .nav-links {
@@ -987,10 +1049,6 @@ h3 a:hover,
   .timeline article {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
-  }
-  .skill-group {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
   }
   .contact-inner {
     flex-direction: column;
@@ -1108,12 +1166,32 @@ h3 a:hover,
   .education {
     padding: 24px;
   }
-  .skill-group li {
-    font-size: 14px;
-    padding: 8px 11px;
+  .skill-group {
+    padding: 24px 18px;
+    gap: 24px;
   }
-  .skill-group ul {
-    gap: 7px;
+  .skill-group h3 {
+    gap: 10px;
+    font-size: 21px;
+  }
+  .skill-group h3 svg {
+    padding: 8px;
+    width: 23px;
+    height: 23px;
+  }
+  .skill-group p {
+    font-size: 16px;
+  }
+  .skill-list {
+    font-size: 15px;
+  }
+  .skill-tools {
+    padding-top: 24px;
+    row-gap: 22px;
+  }
+  .skill-tools li {
+    font-size: clamp(12px, 3.2vw, 14px);
+    overflow-wrap: anywhere;
   }
   .contact-inner > div:first-child p {
     font-size: 16px;
@@ -1136,6 +1214,19 @@ h3 a:hover,
   }
 }
 @media (max-width: 382px) {
+  .skill-tools {
+    justify-content: start;
+  }
+  .skill-tools li {
+    flex-basis: 50%;
+    display: flex;
+    align-items: center;
+    text-align: left;
+  }
+  .skill-tools img {
+    width: 25px;
+    height: 25px;
+  }
   .hero-actions {
     column-gap: 12px;
   }
