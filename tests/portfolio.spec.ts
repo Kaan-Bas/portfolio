@@ -35,9 +35,7 @@ test('recruiter flow: homepage → Siemens → work → contact', async ({ page 
     page.getByRole('heading', { name: 'Vertalen van technologie naar impact.', level: 1 }),
   ).toBeVisible()
   const projectHeading = page.getByRole('heading', { name: 'Projecten', exact: true })
-  if (!test.info().project.use.isMobile) {
-    await expect(projectHeading).toBeInViewport({ ratio: 1 })
-  }
+  await expect(projectHeading).not.toBeInViewport()
   await expect(page.locator('[data-project="siemens"]')).not.toBeInViewport()
   await page.getByRole('link', { name: 'Bekijk mijn projecten' }).click()
   await expect(page).toHaveURL(/#work$/)
