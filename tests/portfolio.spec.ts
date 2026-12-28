@@ -10,6 +10,7 @@ declare global {
 
 const projectPaths = [
   '/siemens',
+  '/commutewatch',
   '/idcp',
   '/loods5',
   '/folio',
@@ -156,11 +157,12 @@ test('project cards link to case sections without loading screenshots', async ({
   await expect(page.locator('.hero')).not.toContainText('AI & Software Engineer')
   await page.getByRole('button', { name: 'Bekijk alle projecten' }).click()
   const work = page.locator('#work')
-  await expect(work.locator('.project-card')).toHaveCount(4)
+  await expect(work.locator('.project-card')).toHaveCount(5)
   await expect(work.locator('figure, dialog, img:not(.project-brand img)')).toHaveCount(0)
   await expectImageLoaded(work.locator('[data-project="siemens"] img'))
+  await expectImageLoaded(work.locator('[data-project="commutewatch"] img'))
   await expectImageLoaded(work.locator('[data-project="loods5"] img'))
-  await expect(work.locator('.project-highlights a')).toHaveCount(12)
+  await expect(work.locator('.project-highlights a')).toHaveCount(15)
   await work.screenshot({
     path: `.artifacts/selected-projects-${testInfo.project.name}.png`,
     style: '.site-header, .skip-link { visibility: hidden; }',
@@ -303,6 +305,14 @@ test('detail pages support inline photo navigation and an accessible gallery', a
 test('project detail pages show navigable photo galleries', async ({ page }, testInfo) => {
   const galleries = [
     {
+      slug: 'commutewatch',
+      title: 'CommuteWatch',
+      firstImage: /CommuteWatch-dashboard/,
+      nextImage: /Reisplanner/,
+      lastImage: /Routeanalyse/,
+      imageCount: 4,
+    },
+    {
       slug: 'folio',
       title: 'Folio',
       firstImage: /Folio-startscherm/,
@@ -380,6 +390,7 @@ test('project case studies offer numbered navigation and shareable section links
   page,
 }, testInfo) => {
   const cases = [
+    { slug: 'commutewatch', focus: 'software' },
     { slug: 'idcp', focus: 'ai' },
     { slug: 'loods5', focus: 'software' },
     { slug: 'folio', focus: 'ai' },
@@ -428,6 +439,22 @@ test('project case studies offer numbered navigation and shareable section links
     })
   }
 })
+
+test('CommuteWatch links to planning, alerts and route statistics', async ({ page }) => {
+  for (const [section, title] of [
+    ['planner', 'Reisplanner en weekschema'],
+    ['monitoring', 'Persoonlijke meldingen'],
+    ['analytics', 'Betrouwbaarheid per traject'],
+  ]) {
+    await page.goto('/?focus=software#work')
+    const card = page.locator('[data-project="commutewatch"]')
+    await card.getByRole('link', { name: new RegExp(title) }).click()
+    await expect(page).toHaveURL(`/commutewatch?focus=software#${section}`)
+    await expect(page.locator(`#${section}`)).toBeFocused()
+  }
+  await expect(page.locator('#analytics')).toContainText('12.038 rechtstreekse ritten')
+})
+
 
 test('skills follow projects and pair examples with local technology icons', async ({ page }) => {
   await page.goto('/#skills')
@@ -530,16 +557,17 @@ test('recruiters can choose a discipline, reload it and reset the view', async (
   await expect(page.locator('#work .selected-projects .project-card')).toHaveCount(3)
   await expect(page.locator('#work .selected-projects .project-card h3')).toHaveText([
     'Offertes automatiseren met AI',
+    'Je vaste treinreis volgen',
     'Documenten doorzoeken met AI',
-    'Loods 5-webshop',
   ])
   await expect(page.getByRole('heading', { name: 'CRM-analyse en aanbevelingen' })).toHaveCount(0)
-  await expect(page.getByRole('heading', { name: 'Loods 5-webshop' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Loods 5-webshop' })).toHaveCount(0)
   const expandProjects = page.locator('#work .projects-toggle')
   await expandProjects.click()
   await expect(expandProjects).toHaveAttribute('aria-expanded', 'true')
   await expect(page.locator('#work .selected-projects .project-card h3')).toHaveText([
     'Offertes automatiseren met AI',
+    'Je vaste treinreis volgen',
     'Documenten doorzoeken met AI',
     'Loods 5-webshop',
     'CRM-analyse en aanbevelingen',
@@ -561,6 +589,7 @@ test('recruiters can choose a discipline, reload it and reset the view', async (
   await projectFilters.getByRole('link', { name: 'Software Engineering', exact: true }).click()
   await expect(work.getByRole('heading', { name: 'Projecten', exact: true })).toBeVisible()
   await expect(work.getByText(/Software Developer .*Stage/)).toHaveCount(0)
+  await expect(work.locator('[data-project="commutewatch"]')).toBeVisible()
   await expect(work.getByRole('heading', { name: 'Loods 5-webshop' })).toBeVisible()
   await expect(work.getByText(/Als onderdeel van het team bij Endeavour/)).toBeVisible()
   const softwareProjectCard = work.locator('.selected-projects .project-card').filter({
@@ -588,6 +617,7 @@ test('recruiters can choose a discipline, reload it and reset the view', async (
 
   await projectFilters.getByRole('link', { name: 'AI Engineering', exact: true }).click()
   await expect(work.getByRole('link', { name: 'Bekijk de casestudy' })).toBeVisible()
+  await expect(work.locator('[data-project="commutewatch"]')).toHaveCount(0)
   const aiProjectCard = work.locator('.selected-projects .project-card').filter({
     has: page.getByRole('heading', { name: 'CRM-analyse en aanbevelingen', exact: true }),
   })

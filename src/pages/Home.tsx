@@ -66,21 +66,23 @@ function Introduction() {
   )
 }
 
-const previewSlugs = ['folio', 'loods5']
+const prioritySlugs = ['commutewatch', 'folio', 'loods5']
 const homeProjects = [
-  ...previewSlugs.flatMap((slug) => projects.filter((project) => project.slug === slug)),
-  ...projects.filter((project) => !previewSlugs.includes(project.slug)),
+  ...prioritySlugs.flatMap((slug) => projects.filter((project) => project.slug === slug)),
+  ...projects.filter((project) => !prioritySlugs.includes(project.slug)),
 ]
+const previewCount = 2 // Naast Siemens
 
 function Work() {
   const { focus, selectedArea } = useFocus()
   const [expanded, setExpanded] = useState(false)
-  const canExpand = focus === 'all' && homeProjects.length > previewSlugs.length
-  const visibleProjects = homeProjects.filter((project) =>
+  const canExpand = focus === 'all' && homeProjects.length > previewCount
+  const visibleProjects =
     focus === 'all'
-      ? expanded || previewSlugs.includes(project.slug)
-      : project.focusAreas.includes(focus),
-  )
+      ? expanded
+        ? homeProjects
+        : homeProjects.slice(0, previewCount)
+      : homeProjects.filter((project) => project.focusAreas.includes(focus))
 
   return (
     <section

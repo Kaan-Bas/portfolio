@@ -89,7 +89,18 @@ export default function ProjectPage() {
               <figcaption>{section.formula.explanation}</figcaption>
             </figure>
           )}
-          {section.note && <p className="project-testing-note">{section.note}</p>}
+          {(section.note || section.source) && (
+            <p className="project-testing-note">
+              {section.note}
+              {section.source && (
+                <>
+                  {' '}
+                  <a href={section.source.url}>{section.source.name}</a> (
+                  <a href={section.source.licenseUrl}>{section.source.license}</a>)
+                </>
+              )}
+            </p>
+          )}
         </>
       ),
     })),

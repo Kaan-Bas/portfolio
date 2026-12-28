@@ -5,7 +5,7 @@
   },
   "/": {
     "title": "Kaan Bas",
-    "description": "Afgestudeerd in HBO-ICT: Software Engineering met praktische ervaring in AI Engineering en softwareontwikkeling. Bekijk mijn projecten bij Siemens, Folio, IDCP en Loods 5."
+    "description": "Bekijk de software- en AI-projecten van Kaan Bas, van offerteautomatisering bij Siemens tot CommuteWatch, Folio, Loods 5 en IDCP."
   },
   "/projects": {
     "title": "Projecten - Kaan Bas",
@@ -14,6 +14,10 @@
   "/siemens": {
     "title": "Offertes automatiseren met AI · Siemens - Kaan Bas",
     "description": "Een afstudeerproject bij Siemens met LLM-extractie, Python-validatie en menselijke controle. 68,8% minder verwerkingstijd bij de geëvalueerde testcases."
+  },
+  "/commutewatch": {
+    "title": "CommuteWatch · Je vaste treinreis volgen - Kaan Bas",
+    "description": "Met CommuteWatch plan je vaste treinreizen, ontvang je meldingen over vertraging en uitval en vergelijk je de betrouwbaarheid van trajecten. Een project van Kaan Bas."
   },
   "/idcp": {
     "title": "AI-Powered CRM Analytics & Recommendation System - Kaan Bas",

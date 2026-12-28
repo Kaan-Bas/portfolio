@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   ArrowUpRight,
+  Bell,
   BookOpen,
   Bot,
   ChartColumn,
@@ -13,6 +14,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   Timer,
+  TrainFront,
   Workflow,
   type LucideIcon,
 } from 'lucide-react'
@@ -20,6 +22,7 @@ import { Link } from 'react-router-dom'
 import { featuredProject, projectUrl, type ProjectSummary } from '../data/portfolio'
 import { useFocus } from '../hooks/useFocus'
 import siemensLogo from '../media/logos/siemens.svg'
+import commuteWatchLogo from '../media/logos/commutewatch.svg'
 import loodsLogo from '../media/logos/loods5.svg'
 
 const sectionIcons: Record<string, LucideIcon> = {
@@ -29,6 +32,8 @@ const sectionIcons: Record<string, LucideIcon> = {
   workflow: Search,
   agents: Bot,
   evaluation: ShieldCheck,
+  planner: TrainFront,
+  monitoring: Bell,
   overview: ShoppingBag,
   role: CodeXml,
   stack: Layers3,
@@ -41,6 +46,15 @@ function ProjectBrand({ slug, organization }: { slug: string; organization: stri
   switch (slug) {
     case 'siemens':
       return <img src={siemensLogo} alt="Siemens" />
+    case 'commutewatch':
+      return (
+        <span className="commutewatch-mark">
+          <img src={commuteWatchLogo} alt="" />
+          <span>
+            Commute<span>Watch</span>
+          </span>
+        </span>
+      )
     case 'loods5':
       return <img src={loodsLogo} alt="Loods 5" />
     case 'folio':

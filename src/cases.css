@@ -253,6 +253,10 @@
 .case-section > .project-testing-note:not(.eyebrow) {
   font-size: 15px;
 }
+.project-testing-note a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
 .project-formula p {
   font-size: 17px;
   font-weight: 600;

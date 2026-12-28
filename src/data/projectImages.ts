@@ -1,5 +1,9 @@
 import siemensOverview from '../media/optimized/siemens-overview.webp'
 import siemensPricing from '../media/optimized/siemens-pricing.webp'
+import commuteDashboard from '../media/commutewatch-dashboard.png'
+import commuteArchive from '../media/commutewatch-archive.png'
+import commutePlanner from '../media/commutewatch-planner.png'
+import commuteSchedule from '../media/commutewatch-schedule.png'
 import idcpDashboard from '../media/optimized/idcp-dashboard.webp'
 import idcpChatbot from '../media/optimized/idcp-chatbot.webp'
 import loods5Homepage from '../media/optimized/loods5-homepage.webp'
@@ -17,6 +21,37 @@ export interface ProjectImage {
   width: number
   height: number
 }
+
+export const commuteWatchImages: ProjectImage[] = [
+  {
+    src: commuteDashboard,
+    alt: 'CommuteWatch-dashboard met de volgende treinreis van Amsterdam Centraal naar Utrecht Centraal en een knop om de reis te controleren.',
+    caption: 'De volgende reis',
+    width: 1380,
+    height: 785,
+  },
+  {
+    src: commutePlanner,
+    alt: 'Reisplanner met de gekozen stations, vertrektijd en historische cijfers over vertraging en uitval.',
+    caption: 'Een verbinding zoeken en de route vergelijken met eerdere ritten',
+    width: 1380,
+    height: 785,
+  },
+  {
+    src: commuteSchedule,
+    alt: 'Weekschema voor maandag, dinsdag en donderdag met vertrek om 08.15 uur en een vertragingsgrens van vijf minuten.',
+    caption: 'Reisdagen, controletijden en meldingsgrens instellen',
+    width: 1380,
+    height: 1084,
+  },
+  {
+    src: commuteArchive,
+    alt: 'Routeanalyse met de gemiddelde vertraging per dag en de verdeling van vertragingen per weekdag.',
+    caption: 'Historische vertragingen op het traject Amsterdam–Utrecht',
+    width: 1380,
+    height: 1312,
+  },
+]
 
 export const folioImages: ProjectImage[] = [
   {

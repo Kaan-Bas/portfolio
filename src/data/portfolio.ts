@@ -1,4 +1,5 @@
 import {
+  commuteWatchImages,
   folioImages,
   idcpImages,
   loods5Images,
@@ -65,6 +66,7 @@ interface ProjectDetailSection {
   introduction: string
   items?: (ProjectDetailItem & { details?: string[] })[]
   formula?: { expression: string; explanation: string }
+  source?: { name: string; url: string; license: string; licenseUrl: string }
   note?: string
 }
 
@@ -201,6 +203,168 @@ export const endeavourProject: Project = {
 }
 
 export const projects: Project[] = [
+  {
+    slug: 'commutewatch',
+    organization: 'Persoonlijk project',
+    title: 'CommuteWatch',
+    cardTitle: 'Je vaste treinreis volgen',
+    cardLabel: 'Eigen project · Full-stack development',
+    cardLinks: [
+      {
+        section: 'planner',
+        title: 'Reisplanner en weekschema',
+        detail: 'Verbindingen vergelijken en reizen opslaan',
+      },
+      {
+        section: 'monitoring',
+        title: 'Persoonlijke meldingen',
+        detail: 'Vertraging, uitval, werkzaamheden en weer',
+      },
+      {
+        section: 'analytics',
+        title: 'Betrouwbaarheid per traject',
+        detail: 'Vertragingen en uitval per reisrichting',
+      },
+    ],
+    projectType: 'Eigen project',
+    context: 'Zelfstandig ontwikkeld · Full-stack webapplicatie',
+    description:
+      'CommuteWatch volgt je vaste treinreizen en waarschuwt je als er iets verandert. Je kunt actuele NS-reisadviezen vergelijken en per traject zien hoe vaak treinen te laat kwamen of uitvielen.',
+    images: commuteWatchImages,
+    tags: ['Java', 'Spring Boot', 'React', 'TypeScript', 'PostgreSQL', 'Docker'],
+    previewTags: ['Java 21', 'Spring Boot', 'React', 'TypeScript', 'PostgreSQL'],
+    focusAreas: ['software'],
+    topics: ['Reisplanning', 'Automatische meldingen', 'Data-analyse'],
+    overviewTitle: 'Je volgende treinreis in één oogopslag.',
+    overview:
+      'Wie op vaste dagen met de trein reist, zoekt vaak dezelfde verbinding op. Met CommuteWatch leg je de heen- en terugreis elk met een eigen weekschema vast. Op het dashboard staat de eerstvolgende reis bovenaan, met de laatste controle, actieve storingen en recente berichten. Je kunt er ook terugkijken op de afgelopen dertig dagen.',
+    contributions: [
+      {
+        title: 'Van reisadvies naar een vaste reis',
+        description:
+          'Ik bouwde de reisplanner en het dashboard in React en TypeScript. Als je een traject vanuit de planner opslaat, neemt het formulier de stations en het tijdstip over. Je kunt vervolgens je reisdagen en voorkeuren instellen.',
+      },
+      {
+        title: 'Automatische controles op de achtergrond',
+        description:
+          'Ik ontwikkelde in Spring Boot een service die bepaalt welke reizen aan de beurt zijn. De service haalt reisadviezen en storingen op bij NS en weersverwachtingen bij Open-Meteo. Voor reizigers die in dezelfde ronde dezelfde informatie nodig hebben, hergebruikt de service het antwoord.',
+      },
+      {
+        title: 'Van miljoenen treinstops naar routecijfers',
+        description:
+          'Ik verwerk de maandbestanden in groepen van duizend stops. Met SQL koppel ik de vertrek- en aankomststop van dezelfde trein op dezelfde dag. Door de volgorde van de stops te controleren kan ik de prestaties voor beide reisrichtingen apart berekenen.',
+      },
+    ],
+    detailSections: [
+      {
+        id: 'planner',
+        label: 'Reisplanner',
+        title: 'Van een losse rit naar een weekschema.',
+        introduction:
+          'Je zoekt twee stations, kiest een datum en vertrektijd en vergelijkt de verbindingen op reistijd, overstappen en vertraging. Klap je een reis open, dan zie je per deel van de reis het treintype en de geplande en actuele tijden en sporen.',
+        items: [
+          {
+            title: 'Plannen op vertrek of aankomst',
+            description:
+              'Voor een vaste reis kies je een vertrek- of aankomsttijd. Bij vertrek volgt de app de eerste passende verbinding vanaf dat tijdstip. Moet je ergens op tijd zijn, dan zoekt de app de laatste verbinding die volgens de dienstregeling op tijd aankomt. Verbindingen met een onhaalbare overstap vallen af.',
+          },
+          {
+            title: 'Zelf bepalen wanneer de app controleert',
+            description:
+              'Per traject kies je de reisdagen en stel je in hoeveel minuten voor je gekozen tijd de controles beginnen en hoelang ze daarna doorgaan. Je kunt een traject tijdelijk pauzeren en later weer activeren met dezelfde instellingen.',
+          },
+          {
+            title: 'Eerder of later vertrekken',
+            description:
+              'Met een handmatige controle op het dashboard zie je maximaal drie komende verbindingen voor je opgeslagen traject. Je kunt dus ook buiten je weekschema een trein kiezen. Zo’n controle verstuurt geen meldingen en telt niet mee in je statistieken.',
+          },
+        ],
+      },
+      {
+        id: 'monitoring',
+        label: 'Reiscontrole en meldingen',
+        title: 'Welke veranderingen raken jouw reis?',
+        introduction:
+          'Per traject kies je waarover je een melding wilt en of je die in de app, per e-mail of via beide kanalen ontvangt. Vanuit je inbox open je direct de bijbehorende reis. Daar zie je wanneer de app voor het laatst heeft gecontroleerd en welke waarschuwingen nog gelden.',
+        items: [
+          {
+            title: 'Vertraging en uitval',
+            description:
+              'Je stelt zelf in hoeveel minuten vertraging je accepteert. De app vergelijkt de vertraging bij vertrek en aankomst en waarschuwt zodra de grootste van de twee boven je grens uitkomt. Valt de trein geheel of gedeeltelijk uit, dan toont de app waar mogelijk de vertrektijd van een alternatief.',
+          },
+          {
+            title: 'Storingen en werkzaamheden',
+            description:
+              'CommuteWatch vergelijkt het getroffen spoortraject en de duur van de hinder met je reis. In het storingsoverzicht kun je zoeken op station en filteren op actieve storingen of werkzaamheden. Als NS die informatie levert, zie je ook de verwachte eindtijd, extra reistijd en opstapplaatsen voor vervangend vervoer.',
+          },
+          {
+            title: 'Weer op beide stations',
+            description:
+              'De reisdetails tonen de temperatuur, neerslagkans, wind en windstoten rond je reistijd. De app bekijkt vertrek en bestemming afzonderlijk. Zo kun je al voor vertrek zien of je bij aankomst rekening moet houden met zware regen of harde wind.',
+          },
+          {
+            title: 'Van eerste waarschuwing tot herstel',
+            description:
+              'Bij een ongewijzigde storing blijft de bestaande waarschuwing open. Je krijgt een update als de situatie verandert of de storing voorbij is. In de inbox kun je berichten afzonderlijk of in één keer als gelezen markeren.',
+          },
+        ],
+      },
+      {
+        id: 'analytics',
+        label: 'Reisstatistieken',
+        title: 'Hoe betrouwbaar is je traject?',
+        introduction:
+          'In de planner zie je bij de gekozen stations direct de gemiddelde vertraging, het aandeel stipte aankomsten en het percentage uitgevallen treinen. In het analyseoverzicht kun je verder inzoomen op een periode of reisrichting.',
+        items: [
+          {
+            title: 'Je eigen reisschema',
+            description:
+              'Filter op één vaste reis of bekijk alle opgeslagen reizen samen. Per gepland vertrek telt alleen de laatste automatische controle mee. De grafieken tonen de verwachte vertraging per dag en weekdag. Bij voldoende metingen kun je ook ritten met een droge en een natte weersverwachting vergelijken.',
+          },
+          {
+            title: 'Alle rechtstreekse ritten tussen twee stations',
+            description:
+              'Het treinarchief laat zien hoe treinen daadwerkelijk reden, ook op dagen waarop je zelf niet reisde. Wissel de stations om en je ziet de cijfers voor de terugweg. De grafieken onderscheiden stipte aankomsten, vertragingen tot en met vijf minuten en langere vertragingen.',
+          },
+          {
+            title: 'Amsterdam Centraal naar Utrecht Centraal',
+            description:
+              'Van september tot en met november 2026 telde het archief op dit traject 12.038 rechtstreekse ritten. Daarvan vielen er 1.443 uit. Bij de overige 10.595 aankomsten was de gemiddelde vertraging 1,7 minuut. Van alle geplande ritten kwam 80,8% met hooguit vijf minuten vertraging aan.',
+          },
+        ],
+        note: 'De persoonlijke statistieken gebruiken verwachtingen uit reisadviezen. Voor de historische cijfers heb ik de geregistreerde treinstops per rit gegroepeerd. Reizen met een overstap vallen buiten die analyse.',
+        source: {
+          name: 'Treinarchief van Rijden de Treinen',
+          url: 'https://www.rijdendetreinen.nl/open-data/treinarchief',
+          license: 'CC BY 4.0',
+          licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+        },
+      },
+    ],
+    techStack: [
+      { title: 'Frontend', technologies: ['React', 'TypeScript', 'TanStack Query', 'Recharts'] },
+      { title: 'Backend', technologies: ['Java 21', 'Spring Boot', 'Spring Security', 'REST'] },
+      { title: 'Database', technologies: ['PostgreSQL', 'Flyway', 'JPA', 'JDBC'] },
+      {
+        title: 'Tests en deployment',
+        technologies: [
+          'JUnit',
+          'Testcontainers',
+          'Vitest',
+          'Playwright',
+          'Docker Compose',
+          'GitHub Actions',
+        ],
+      },
+    ],
+    testing: {
+      summary:
+        'Met Playwright test ik op desktop en mobiel hoe een gebruiker een traject opslaat, de meldingsvoorkeuren wijzigt en de reis tijdelijk uitschakelt. Met Testcontainers controleer ik in PostgreSQL onder meer of een herhaalde import dubbele stops oplevert.',
+      note: 'Bij een lokale meting duurde het importeren van 5.724.648 treinstops uit drie maandbestanden ongeveer 216 seconden. Bij een tweede import van het novemberbestand kwamen er geen dubbele stops bij.',
+    },
+    takeaway:
+      'Bij het bouwen van CommuteWatch moest ik onderscheid maken tussen een opgeloste storing en een ontbrekend antwoord van NS. Daarom houdt de app per controle bij welke bronnen bruikbare informatie gaven. Als de storingsdienst tijdelijk uitvalt, blijft de waarschuwing open en kan de reiziger intussen wel een nieuw reisadvies bekijken.',
+  },
   {
     slug: 'idcp',
     organization: 'IDCP B.V.',
