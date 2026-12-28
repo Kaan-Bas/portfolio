@@ -29,9 +29,16 @@ async function expectImageLoaded(image: Locator) {
 test('recruiter flow: homepage → Siemens → work → contact', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveURL('/')
-  await expect(page.getByRole('heading', { name: 'Kaan Bas.' })).toBeVisible()
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Kaan Bas' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Vertalen van technologie naar impact.', level: 1 }),
+  ).toBeVisible()
+  const projectHeading = page.getByRole('heading', { name: 'Projecten', exact: true })
+  await expect(projectHeading).not.toBeInViewport()
+  await expect(page.locator('[data-project="siemens"]')).not.toBeInViewport()
   await page.getByRole('link', { name: 'Bekijk mijn projecten' }).click()
   await expect(page).toHaveURL(/#work$/)
+  await expect(projectHeading).toBeInViewport()
   await page.getByRole('link', { name: 'Bekijk de casestudy', exact: true }).click()
   await expect(page).toHaveURL(/siemens$/)
   await expect(page.getByRole('heading', { name: 'Offertes automatiseren met AI.' })).toBeVisible()
@@ -47,6 +54,44 @@ test('recruiter flow: homepage → Siemens → work → contact', async ({ page 
     'href',
     'https://www.linkedin.com/in/kaan-bas-62225a420',
   )
+})
+
+test('homepage links to experience, copies the email and returns to the introduction', async ({
+  page,
+  isMobile,
+}) => {
+  // Keep the system clipboard untouched. Simulate a denied write on the second click.
+  await page.addInitScript(() => {
+    let copied = false
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        async writeText(text: string) {
+          if (copied) throw new DOMException('Denied', 'NotAllowedError')
+          document.body.dataset.copied = text
+          copied = true
+        },
+      },
+    })
+  })
+  await page.goto('/?focus=ai')
+  await expectImageLoaded(page.locator('.hero-image'))
+  await expect(page.locator('.hero + #work')).toBeVisible()
+  if (isMobile) await page.getByRole('button', { name: 'Navigatie openen' }).click()
+  await page.getByRole('link', { name: 'Ervaring', exact: true }).click()
+  await expect(page.locator('#experience')).toBeFocused()
+  await page.getByRole('link', { name: 'Siemens', exact: true }).click()
+  await expect(page).toHaveURL('/siemens?focus=ai')
+  const contact = page.locator('#contact')
+  const copy = contact.getByRole('button', { name: 'Kopieer e-mailadres' })
+  await copy.click()
+  await expect(page.locator('body')).toHaveAttribute('data-copied', 'kaan.bas762@gmail.com')
+  await expect(contact.getByRole('status')).toHaveText('E-mailadres gekopieerd')
+  await copy.click()
+  await expect(contact.getByRole('status')).toContainText('Selecteer het e-mailadres')
+  await page.getByRole('link', { name: 'Naar boven' }).click()
+  await expect(page).toHaveURL('/siemens?focus=ai#main-content')
+  await expect(page.locator('main')).toBeFocused()
+  await expect(page.locator('h1')).toBeInViewport()
 })
 
 test('pages load directly with correct titles and no horizontal overflow', async ({
@@ -104,19 +149,53 @@ test('keyboard skip link and mobile navigation', async ({ page, isMobile }) => {
   }
 })
 
-test('project cards support inline photo navigation and an accessible gallery', async ({
+test('project cards link to case sections without loading screenshots', async ({ page }, testInfo) => {
+  await page.goto('/#work')
+  await expect(page.locator('.hero')).not.toContainText('AI & Software Engineer')
+  await page.getByRole('button', { name: 'Bekijk alle projecten' }).click()
+  const work = page.locator('#work')
+  await expect(work.locator('.project-card')).toHaveCount(4)
+  await expect(work.locator('figure, dialog, img:not(.project-brand img)')).toHaveCount(0)
+  await expectImageLoaded(work.locator('[data-project="siemens"] img'))
+  await expectImageLoaded(work.locator('[data-project="loods5"] img'))
+  await expect(work.locator('.project-highlights a')).toHaveCount(12)
+  await work.screenshot({
+    path: `.artifacts/selected-projects-${testInfo.project.name}.png`,
+    style: '.site-header, .skip-link { visibility: hidden; }',
+  })
+  for (const path of projectPaths) {
+    const card = work.locator(`[data-project="${path.slice(1)}"]`)
+    const hrefs = await card.locator('.project-highlights a').evaluateAll((anchors) =>
+      anchors.map((a) => a.getAttribute('href')!),
+    )
+    expect(hrefs).toHaveLength(3)
+    await card.locator('.project-brand').click()
+    await expect(page).toHaveURL(path)
+    for (const href of hrefs) {
+      expect(href.startsWith(path + '#')).toBe(true)
+      await expect(page.locator(href.slice(path.length))).toBeVisible()
+    }
+    await page.goto('/#work')
+    await page.getByRole('button', { name: 'Bekijk alle projecten' }).click()
+  }
+  await work.getByRole('link', { name: 'AI Engineering', exact: true }).click()
+  await work.getByRole('link', { name: /68,8% minder verwerkingstijd/ }).click()
+  await expect(page).toHaveURL('/siemens?focus=ai#results')
+  await expect(page.locator('#results')).toBeFocused()
+})
+
+test('detail pages support inline photo navigation and an accessible gallery', async ({
   page,
 }, testInfo) => {
-  await page.goto('/#work')
-  const siemens = page.locator('.featured-project')
-  const cover = siemens.getByRole('figure', { name: 'Projectbeelden van Siemens Buildings' })
+  await page.goto('/siemens')
+  const cover = page.getByRole('figure', { name: 'Projectbeelden van Offertes automatiseren met AI' })
   const siemensImage = cover.getByRole('img')
   await expectImageLoaded(siemensImage)
   await expect(siemensImage).toHaveAttribute('alt', /validatiestatussen/)
   await expect(cover.locator('figcaption')).toHaveCount(0)
   await expect(cover.getByRole('button')).toHaveCount(3)
   const previousSiemensImage = cover.getByRole('button', {
-    name: 'Vorige afbeelding van Siemens Buildings',
+    name: 'Vorige afbeelding van Offertes automatiseren met AI',
   })
   await expect(previousSiemensImage).toBeVisible()
   await expect(previousSiemensImage).toBeEnabled()
@@ -124,32 +203,32 @@ test('project cards support inline photo navigation and an accessible gallery', 
   await expect(siemensImage).toHaveAttribute('alt', /totaalprijs/)
   await expectImageLoaded(siemensImage)
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await cover.getByRole('button', { name: 'Volgende afbeelding van Siemens Buildings' }).click()
+  await cover.getByRole('button', { name: 'Volgende afbeelding van Offertes automatiseren met AI' }).click()
   await expect(siemensImage).toHaveAttribute('alt', /validatiestatussen/)
 
-  const opener = cover.getByRole('button', { name: 'Open fotogalerij van Siemens Buildings' })
+  const opener = cover.getByRole('button', { name: 'Open fotogalerij van Offertes automatiseren met AI' })
   await opener.focus()
   await page.keyboard.press('Enter')
-  const imageDialog = page.getByRole('dialog', { name: 'Projectbeelden van Siemens Buildings' })
+  const imageDialog = page.getByRole('dialog', { name: 'Projectbeelden van Offertes automatiseren met AI' })
   await expect(imageDialog).toBeVisible()
   await expect(imageDialog.getByRole('img')).toHaveAttribute('alt', /validatiestatussen/)
   await expect(
-    imageDialog.getByRole('button', { name: 'Vorige afbeelding van Siemens Buildings' }),
+    imageDialog.getByRole('button', { name: 'Vorige afbeelding van Offertes automatiseren met AI' }),
   ).toBeEnabled()
   await imageDialog.getByRole('button', { name: 'Afbeelding sluiten' }).focus()
   await page.keyboard.press('Tab')
   await expect(
-    imageDialog.getByRole('button', { name: 'Vorige afbeelding van Siemens Buildings' }),
+    imageDialog.getByRole('button', { name: 'Vorige afbeelding van Offertes automatiseren met AI' }),
   ).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(
-    imageDialog.getByRole('button', { name: 'Volgende afbeelding van Siemens Buildings' }),
+    imageDialog.getByRole('button', { name: 'Volgende afbeelding van Offertes automatiseren met AI' }),
   ).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(imageDialog.getByRole('img')).toHaveAttribute('alt', /totaalprijs/)
   await expectImageLoaded(imageDialog.getByRole('img'))
   await expect(
-    imageDialog.getByRole('button', { name: 'Volgende afbeelding van Siemens Buildings' }),
+    imageDialog.getByRole('button', { name: 'Volgende afbeelding van Offertes automatiseren met AI' }),
   ).toBeEnabled()
   await page.keyboard.press('ArrowRight')
   await expect(imageDialog.getByRole('img')).toHaveAttribute('alt', /validatiestatussen/)
@@ -175,7 +254,7 @@ test('project cards support inline photo navigation and an accessible gallery', 
   await expect(imageDialog).toBeHidden()
   await previousSiemensImage.click()
 
-  await page.getByRole('button', { name: 'Bekijk alle projecten' }).click()
+  await page.goto('/idcp')
   const idcpTitle = 'AI-Powered CRM Analytics & Recommendation System'
   const idcp = page.getByRole('figure', { name: `Projectbeelden van ${idcpTitle}`, exact: true })
   const idcpImage = idcp.getByRole('img')
@@ -205,6 +284,7 @@ test('project cards support inline photo navigation and an accessible gallery', 
   await idcp.getByRole('button', { name: `Vorige afbeelding van ${idcpTitle}` }).click()
   await expect(idcpImage).toHaveAttribute('alt', /IDCP-dashboard/)
 
+  await page.goto('/loods5')
   const loods5 = page.getByRole('figure', { name: 'Projectbeelden van Loods 5-webshop', exact: true })
   const loods5Image = loods5.getByRole('img')
   await expectImageLoaded(loods5Image)
@@ -216,30 +296,18 @@ test('project cards support inline photo navigation and an accessible gallery', 
   expect(updatedLoods5Bounds!.height).toBeCloseTo(initialLoods5Bounds!.height, 0)
   await page.keyboard.press('ArrowLeft')
   await expect(loods5Image).toHaveAttribute('alt', /Color House/)
-
-  const screenshotStyle = '.site-header, .skip-link { visibility: hidden; }'
-  await siemens.screenshot({
-    path: `.artifacts/featured-project-${testInfo.project.name}.png`,
-    style: screenshotStyle,
-  })
-  await page.locator('.selected-projects').screenshot({
-    path: `.artifacts/selected-projects-${testInfo.project.name}.png`,
-    style: screenshotStyle,
-  })
 })
 
-test('project detail pages show larger previews and navigable photo galleries', async ({
-  page,
-}, testInfo) => {
-  await page.goto('/#work')
-  const cardImage = page
-    .getByRole('figure', { name: 'Projectbeelden van Loods 5-webshop', exact: true })
-    .getByRole('img')
-  await expectImageLoaded(cardImage)
-  const cardBounds = await cardImage.boundingBox()
-  expect(cardBounds).not.toBeNull()
-
+test('project detail pages show navigable photo galleries', async ({ page }, testInfo) => {
   const galleries = [
+    {
+      slug: 'folio',
+      title: 'Folio',
+      firstImage: /Folio-startscherm/,
+      nextImage: /Folio-agentbibliotheek/,
+      lastImage: /Folio-documentvergelijking/,
+      imageCount: 4,
+    },
     {
       slug: 'siemens',
       title: 'Offertes automatiseren met AI',
@@ -268,11 +336,6 @@ test('project detail pages show larger previews and navigable photo galleries', 
     const previewImage = gallery.getByRole('img')
     await expectImageLoaded(previewImage)
     await expect(previewImage).toHaveAttribute('alt', firstImage)
-    if (slug === 'loods5') {
-      const pageBounds = await previewImage.boundingBox()
-      expect(pageBounds).not.toBeNull()
-      expect(pageBounds!.width).toBeGreaterThan(cardBounds!.width)
-    }
     await gallery.screenshot({ path: `.artifacts/gallery-${slug}-${testInfo.project.name}.png` })
     const previousImage = gallery.getByRole('button', { name: `Vorige afbeelding van ${title}` })
     const nextImageButton = gallery.getByRole('button', { name: `Volgende afbeelding van ${title}` })
@@ -370,13 +433,11 @@ test('Folio is discoverable through the overview and relevant filters with an ho
   const title = 'Folio'
   await page.goto('/#work')
   const work = page.locator('#work')
-  const card = work.locator('.project-card').filter({
-    has: page.getByRole('heading', { name: title, exact: true }),
-  })
+  const card = work.locator('[data-project="folio"]')
   await expect(card).toBeVisible()
   await expect(card.getByText('RAG', { exact: true })).toBeVisible()
   await expect(card.getByText('AI-agents', { exact: true })).toBeVisible()
-  await expect(card.getByText('Tool calling', { exact: true })).toBeVisible()
+  await expect(card.getByText(/Tool calling/)).toBeVisible()
   await expect(card.locator('.project-description')).toContainText('fictieve bedrijfsgegevens')
 
   const filters = work.getByRole('navigation', { name: 'Filter projecten op vakgebied' })
@@ -444,20 +505,22 @@ test('recruiters can choose a discipline, reload it and reset the view', async (
   const initialProjectCardBounds = await initialProjectCard.boundingBox()
   expect(initialProjectCardBounds).not.toBeNull()
   const normalProjectCardWidth = initialProjectCardBounds!.width
-  await expect(page.locator('#work .selected-projects .project-card')).toHaveCount(2)
+  await expect(page.locator('#work .selected-projects .project-card')).toHaveCount(3)
   await expect(page.locator('#work .selected-projects .project-card h3')).toHaveText([
-    'Folio',
+    'Offertes automatiseren met AI',
+    'Documenten doorzoeken met AI',
     'Loods 5-webshop',
   ])
-  await expect(page.getByRole('heading', { name: 'AI-Powered CRM Analytics & Recommendation System' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'CRM-analyse en aanbevelingen' })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Loods 5-webshop' })).toBeVisible()
   const expandProjects = page.locator('#work .projects-toggle')
   await expandProjects.click()
   await expect(expandProjects).toHaveAttribute('aria-expanded', 'true')
   await expect(page.locator('#work .selected-projects .project-card h3')).toHaveText([
-    'Folio',
+    'Offertes automatiseren met AI',
+    'Documenten doorzoeken met AI',
     'Loods 5-webshop',
-    'AI-Powered CRM Analytics & Recommendation System',
+    'CRM-analyse en aanbevelingen',
   ])
   await page.getByRole('button', { name: 'Toon minder projecten' }).click()
   const work = page.locator('#work')
@@ -484,12 +547,7 @@ test('recruiters can choose a discipline, reload it and reset the view', async (
   expect(softwareProjectCardBounds).not.toBeNull()
   expect(softwareProjectCardBounds!.width).toBeCloseTo(normalProjectCardWidth, 0)
   await work.screenshot({ path: `.artifacts/focus-software-${testInfo.project.name}.png` })
-  await work.getByRole('button', { name: 'Open fotogalerij van Loods 5-webshop' }).click()
-  const loods5Gallery = page.getByRole('dialog', { name: 'Projectbeelden van Loods 5-webshop' })
-  await expect(loods5Gallery.getByText('Webshop homepage')).toBeVisible()
-  await loods5Gallery.getByRole('button', { name: 'Volgende afbeelding van Loods 5-webshop' }).click()
-  await expect(loods5Gallery.getByText('Productoverzicht')).toBeVisible()
-  await loods5Gallery.getByRole('button', { name: 'Afbeelding sluiten' }).click()
+  await expect(work.locator('.project-media')).toHaveCount(0)
   await work.getByRole('link', { name: 'Bekijk project: Loods 5-webshop' }).click()
   await expect(page).toHaveURL(/loods5\?focus=software$/)
   await expect(page.getByRole('heading', { name: /^Loods 5-webshop/ })).toBeVisible()
@@ -508,13 +566,13 @@ test('recruiters can choose a discipline, reload it and reset the view', async (
   await projectFilters.getByRole('link', { name: 'AI Engineering', exact: true }).click()
   await expect(work.getByRole('link', { name: 'Bekijk de casestudy' })).toBeVisible()
   const aiProjectCard = work.locator('.selected-projects .project-card').filter({
-    has: page.getByRole('heading', { name: 'AI-Powered CRM Analytics & Recommendation System', exact: true }),
+    has: page.getByRole('heading', { name: 'CRM-analyse en aanbevelingen', exact: true }),
   })
   const aiProjectCardBounds = await aiProjectCard.boundingBox()
   expect(aiProjectCardBounds).not.toBeNull()
   expect(aiProjectCardBounds!.width).toBeCloseTo(normalProjectCardWidth, 0)
   await expect(
-    work.getByRole('heading', { name: 'AI-Powered CRM Analytics & Recommendation System' }),
+    work.getByRole('heading', { name: 'CRM-analyse en aanbevelingen' }),
   ).toBeVisible()
   await work.getByRole('link', { name: 'Bekijk de casestudy' }).click()
   await expect(page).toHaveURL(/siemens\?focus=ai$/)

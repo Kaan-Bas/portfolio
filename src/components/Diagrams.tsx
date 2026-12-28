@@ -273,10 +273,7 @@ export function ArchitectureDiagram() {
             className="source-node"
           />
         </div>
-        <div className="branch-connector" aria-hidden="true">
-          <span />
-          <span />
-        </div>
+        <div className="branch-connector" aria-hidden="true" />
         <div className="result-branches">
           <FlowNode
             icon={<Check />}
@@ -291,10 +288,7 @@ export function ArchitectureDiagram() {
             className="review-node"
           />
         </div>
-        <div className="merge-connector" aria-hidden="true">
-          <span />
-          <span />
-        </div>
+        <div className="merge-connector" aria-hidden="true" />
         <FlowNode
           icon={<Code2 />}
           title="Offerteoverzicht"

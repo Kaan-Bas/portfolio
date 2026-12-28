@@ -39,14 +39,16 @@ src/
   App.tsx           Route definitions and shared layout
   main.tsx          React entry point and self-hosted font imports
   hooks/useFocus.ts Shared URL-based discipline selection
-  media/            Original project PNGs and optimized WebP previews
-  styles.css        Design tokens, components and responsive layouts
+  media/            Project images, workspace.webp and organisation logos
+  styles.css        Shared typography, navigation, homepage and contact
+  cases.css         Case studies and technical diagrams
+  gallery.css       Project previews and fullscreen viewer
 public/
   favicon.svg       Custom KB favicon
   og-image.png      Social-sharing image
 scripts/
   build-metadata.mjs       Static route entries, metadata, sitemap and robots.txt
-  create-social-image.ps1  Recreates the typographic social image on Windows
+  create-social-image.mjs  Renders a 1200 × 630 social image from the built homepage
   optimize-project-images.mjs Creates WebP previews from the supplied PNGs
 tests/portfolio.spec.ts   Browser, navigation, responsive and accessibility checks
 ```
@@ -55,30 +57,33 @@ tests/portfolio.spec.ts   Browser, navigation, responsive and accessibility chec
 
 Start in **`src/data/portfolio.ts`**:
 
-- `profile`: name, introduction, email, LinkedIn, GitHub and website origin.
-- `focusAreas`: descriptions and introductions for AI, data and software. The profile cards and filters select these entries.
+- `profile`: name, availability, introduction, email, LinkedIn, GitHub and website origin.
+- `focusAreas`: introductions for AI and software. The links under About and the filters select these entries.
 - `featuredProject`: homepage Siemens card.
 - `endeavourProject`: the Loods 5 webshop project card and detail-page content; its timeline entry is in `experience`.
 - `projects`: IDCP, Folio, Loods 5 and any additional projects. Projects appear in the full overview and in filters matching their `focusAreas`.
-- `previewTags`: a short selection of tags for the homepage; `tags` keeps the complete list for each case study.
-- `focusAreas` on a project: the matching filters (`ai`, `data` or `software`). `topics` describes the actual work displayed on cards and project pages.
+- `cardTitle` and `cardLabel` optionally shorten the project name and describe the role on the homepage. Each `cardLinks` entry links to a section ID on the detail page. The logo and icons are in `src/components/ProjectCards.tsx` and the colours in `src/styles.css`.
+- `previewTags` and `tags`: short and full technology lists for the case studies.
+- `focusAreas` on a project: the matching filters (`ai` or `software`). `topics` describes the work displayed on project pages.
 - `experience`, `education`, `skillGroups` and `about`: homepage content.
 
 The contact email and social links are used throughout the site. Clear a social URL to show a labelled placeholder; an empty GitHub URL hides that optional link.
 
-Recruiters can choose a discipline from the technical-background cards or use the project and skill filters. The choice is preserved in the URL, for example `/?focus=ai#work`, so it survives reloads, remains selected when returning from a case study and can be shared. AI shows Siemens, Folio and IDCP; software shows Folio, Loods 5 and IDCP. Machine learning belongs to AI Engineering; SQL and MongoDB belong to Software Engineering. `Alles` restores the full overview. The two profile cards remain visible in every view.
+Recruiters can choose a discipline from About or use the project and skill filters. The URL preserves the choice, for example `/?focus=ai#work`, so it survives reloads and remains selected when returning from a case study. AI shows Siemens, Folio and IDCP. Software shows Folio, Loods 5 and IDCP. `Alles` restores the full overview.
 
-The hero uses `src/components/CodeVisual.tsx`: a decorative SVG with abstract coding symbols, layered panels and a subtle dot grid. It has no project-specific meaning, contains no actual source code and is hidden from assistive technology. Its styles are in `.code-visual` in `src/styles.css`.
+The hero uses `src/media/workspace.webp`. If you change the image, update its alt text and dimensions in `src/pages/Home.tsx`. To refresh the social preview, run `npm run build` and then `node scripts/create-social-image.mjs` with Playwright Chromium installed. The next build includes the updated `public/og-image.png`.
+
+The project cards use locally stored logos from [Siemens via Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Siemens-logo.svg) and [Loods 5](https://loods5.nl/). Loods 5 is the webshop project at Endeavour.
 
 The Siemens story is laid out in **`src/pages/Siemens.tsx`**. Its reusable lists are in **`src/data/siemens.ts`**. Keep the metric tied to the evaluated test cases and describe the solution as a prototype. The architecture in `src/components/Diagrams.tsx` is conceptual and does not reproduce internal systems or confidential data.
 
-Homepage project images use **`src/components/ProjectGallery.tsx`**. The supplied PNG originals stay in **`src/media/`**; the site imports full-resolution WebP copies from **`src/media/optimized/`**. Edit captions, alt text and image imports in **`src/data/projectImages.ts`**, then assign an image array to a project's `images` field in `portfolio.ts`. The Loods 5 gallery uses the same component and is assigned through `endeavourProject`. A project without images gets a labelled placeholder. Cards show only the first photo inside an inset frame with a dark preview tint, no captions and no gallery controls. Clicking that photo opens the enlarged gallery at its first image. Previous/next arrows sit to the left and right of the photo; the image counter is below it. Captions and keyboard arrow navigation are available in the enlarged viewer. Closing it returns focus to the card photo. Case-study diagrams remain separate.
+Screenshots appear only on project detail pages. The galleries use **`src/components/ProjectGallery.tsx`**. The supplied PNG originals stay in **`src/media/`**. The site imports WebP copies from **`src/media/optimized/`** for Siemens, IDCP and Loods 5. Edit captions, alt text and image imports in **`src/data/projectImages.ts`**, then assign an image array to a project's `images` field in `portfolio.ts`. A project without images gets a labelled placeholder. Visitors can browse images inline or enlarge the current image. The viewer shows a caption, image counter and navigation controls. Arrow keys work in both views. Closing the viewer returns focus to the preview.
 
 To regenerate previews after replacing an original PNG, run `node scripts/optimize-project-images.mjs` with the Playwright Chromium browser installed. If you use the workspace's browser cache on Windows, first set `$env:PLAYWRIGHT_BROWSERS_PATH = Join-Path (Get-Location) '.artifacts\browsers'`. Update the width and height in `projectImages.ts` if the new image dimensions differ.
 
 ## Add a project
 
-1. Add a `Project` object to `projects` in `src/data/portfolio.ts`, including a unique `slug`, matching `focusAreas`, `topics`, the supplied facts and contribution descriptions.
+1. Add a `Project` object to `projects` in `src/data/portfolio.ts`, including a unique `slug`, matching `focusAreas`, `cardLinks`, `topics`, the supplied facts and contribution descriptions.
 2. Add a title and description for `/your-slug` to `src/data/seo.json`.
 3. Reuse an existing `visual`, or add your own labelled conceptual diagram in `src/components/Diagrams.tsx` and update the `Project.visual` union.
 
@@ -86,9 +91,7 @@ The project card and `/:slug` page are generated automatically. For a larger cus
 
 ## Change the design
 
-The top of **`src/styles.css`** contains the main colour and typography variables. Homepage section spacing uses `.home-section`, while project layouts use `.section`. The `--section-alternate` token controls the alternating homepage backgrounds, and page width uses `.container`. Tablet and mobile overrides are grouped at the bottom. Fonts are self-hosted and bundled from Fontsource; visitors do not need a third-party font request.
-
-The `--ai-*`, `--software-*`, `--data-*` and `--automation-*` colour tokens define the palette for diagrams, the profile pillars and skill groups. The `area` field on skill groups and `data-area` attributes connect these components to their colours. Other sections and project pages use dark neutral surfaces with soft lavender accents.
+The top of **`src/styles.css`** contains the main colour and typography variables. Use `--paper` and `--surface` for the neutral backgrounds, `--coffee` for primary buttons and `--accent` and `--leaf` for emphasis. Adjust `--section-space` for vertical spacing and `.container` for content width. Each stylesheet groups its responsive layouts at the bottom. Manrope and DM Sans are bundled from Fontsource. The italic display text uses a local serif font.
 
 ## Tests
 

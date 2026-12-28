@@ -1,52 +1,12 @@
 import type { ReactNode } from 'react'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { focusUrl, pillars, type FocusArea } from '../data/portfolio'
+import { focusUrl } from '../data/portfolio'
 import { useFocus } from '../hooks/useFocus'
 
-export function SectionHeading({
-  number,
-  eyebrow,
-  title,
-  description,
-}: {
-  number: string
-  eyebrow: string
-  title: string
-  description?: string
-}) {
+export function Tags({ items }: { items: readonly string[] }) {
   return (
-    <div className="section-heading">
-      <div>
-        <p className="eyebrow">
-          <span>{number}</span>
-          {eyebrow}
-        </p>
-        <h2>{title}</h2>
-      </div>
-      {description && <p className="section-description">{description}</p>}
-    </div>
-  )
-}
-
-export function Tags({
-  items,
-  areas = [],
-  className = '',
-}: {
-  items: readonly string[]
-  areas?: readonly FocusArea[]
-  className?: string
-}) {
-  return (
-    <ul className={`tags ${className}`} aria-label="Technologieën en aandachtsgebieden">
-      {pillars
-        .filter((pillar) => areas.includes(pillar.id))
-        .map((pillar) => (
-          <li className="discipline-tag" data-area={pillar.id} key={`area-${pillar.id}`}>
-            {pillar.title}
-          </li>
-        ))}
+    <ul className="tags" aria-label="Technologieën en aandachtsgebieden">
       {items.map((item) => (
         <li key={item}>{item}</li>
       ))}
@@ -83,7 +43,7 @@ export function BackToWork() {
   const { focus } = useFocus()
   return (
     <Link className="back-link" to={focusUrl(focus)}>
-      <span aria-hidden="true">←</span> Terug naar projecten
+      <ArrowLeft size={17} aria-hidden="true" /> Terug naar projecten
     </Link>
   )
 }

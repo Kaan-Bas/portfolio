@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { focusUrl, projects, projectUrl } from '../data/portfolio'
 import { BackToWork, Tags } from '../components/ui'
 import { ProjectArchitecture, ProjectVisual, ProjectWorkflow } from '../components/Diagrams'
@@ -10,6 +10,7 @@ import { useFocus } from '../hooks/useFocus'
 
 export default function ProjectPage() {
   const { slug } = useParams()
+  const { hash } = useLocation()
   const { focus } = useFocus()
   const project = projects.find((item) => item.slug === slug)
   if (!project) return <NotFound />
@@ -202,11 +203,15 @@ export default function ProjectPage() {
 
   return (
     <main id="main-content" className="project-case-page" tabIndex={-1}>
-      <section className="case-hero container simple-project-hero">
+      <section className="case-hero container">
         <BackToWork />
         <p className="eyebrow case-eyebrow">
-          {project.organization}
-          <span className="eyebrow-divider">/</span>
+          {project.projectType !== 'Eigen project' && (
+            <>
+              {project.organization}
+              <span className="eyebrow-divider">/</span>
+            </>
+          )}
           {project.projectType}
         </p>
         <h1>
@@ -227,14 +232,18 @@ export default function ProjectPage() {
         <Tags items={project.previewTags} />
       </section>
       <div className="container case-gallery">
-        <ProjectGallery images={project.images} title={project.title} variant="page" />
+        <ProjectGallery images={project.images} title={project.title} />
       </div>
       <div className="case-body container">
         <aside className="case-sidebar">
           <nav aria-label="Inhoud van de casestudy">
             <span className="eyebrow">In dit project</span>
             {sections.map((section, index) => (
-              <Link to={`${projectUrl(project.slug, focus)}#${section.id}`} key={section.id}>
+              <Link
+                to={`${projectUrl(project.slug, focus)}#${section.id}`}
+                aria-current={hash === `#${section.id}` ? 'location' : undefined}
+                key={section.id}
+              >
                 <span>{String(index + 1).padStart(2, '0')}</span>
                 {section.label}
               </Link>

@@ -1,26 +1,23 @@
-import { ChevronLeft, ChevronRight, ImageIcon, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, ImageIcon, Maximize2, X } from 'lucide-react'
 import { useRef, useState, type KeyboardEvent } from 'react'
 import type { ProjectImage } from '../data/projectImages'
 
 export function ProjectGallery({
   images,
   title,
-  variant = 'card',
 }: {
   images?: readonly ProjectImage[]
   title: string
-  variant?: 'card' | 'page'
 }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
   const preview = useRef<HTMLButtonElement>(null)
   const cover = images?.[0]
   const image = images?.[activeIndex] ?? cover
-  const galleryClass = `project-media${variant === 'page' ? ' project-page-gallery' : ''}`
 
   if (!cover || !image || !images?.length) {
     return (
-      <figure className={galleryClass} aria-label={`Projectbeeld van ${title} volgt`}>
+      <figure className="project-media" aria-label={`Projectbeeld van ${title} volgt`}>
         <div className="project-media-preview">
           <div className="project-media-placeholder">
             <ImageIcon size={36} strokeWidth={1.3} aria-hidden="true" />
@@ -71,14 +68,12 @@ export function ProjectGallery({
 
   return (
     <>
-      <figure className={galleryClass} aria-label={`Projectbeelden van ${title}`}>
+      <figure className="project-media" aria-label={`Projectbeelden van ${title}`}>
         <div className="project-media-preview" onKeyDown={handleArrowKeys}>
           <button
             ref={preview}
             className="project-media-stage"
-            style={
-              variant === 'page' ? { aspectRatio: `${cover.width} / ${cover.height}` } : undefined
-            }
+            style={{ aspectRatio: `${cover.width} / ${cover.height}` }}
             type="button"
             aria-label={`Open fotogalerij van ${title}`}
             aria-haspopup="dialog"
@@ -92,6 +87,7 @@ export function ProjectGallery({
               loading="lazy"
               decoding="async"
             />
+            <Maximize2 size={34} aria-hidden="true" />
           </button>
           {imageCount > 1 && (
             <>
@@ -130,10 +126,10 @@ export function ProjectGallery({
           </button>
         </div>
         <div className="project-image-dialog-stage">
-          {navigation}
           <img src={image.src} alt={image.alt} width={image.width} height={image.height} />
         </div>
         <div className="project-image-dialog-footer">
+          {navigation}
           <span
             className="project-image-count"
             aria-label={`Afbeelding ${activeIndex + 1} van ${imageCount}`}

@@ -9,9 +9,9 @@ import {
 // Pas hier je persoonlijke gegevens en contactlinks aan. Lege links tonen een gelabelde placeholder.
 export const profile = {
   name: 'Kaan Bas',
-  headline: 'Technologie vertalen naar impact',
+  availability: 'Open voor een startersfunctie',
   introduction:
-    'Afgestudeerd in HBO-ICT met ervaring in AI Engineering en Software Engineering. Gedreven om technologie te vertalen naar praktische en slimme oplossingen.',
+    'Ik bouw webapplicaties en gebruik AI om handmatig werk te verminderen. Bij Siemens ontwikkelde ik een prototype dat offerteaanvragen automatisch verwerkt.',
   email: 'kaan.bas762@gmail.com',
   linkedin: 'https://www.linkedin.com/in/kaan-bas-62225a420',
   github: 'https://github.com/Kaan-Bas',
@@ -37,40 +37,35 @@ export function projectUrl(slug: string, focus: FocusFilter) {
   return `/${slug}${focus === 'all' ? '' : `?focus=${focus}`}`
 }
 
-// De vakgebiedkeuze bepaalt welke projecten, ervaring en vaardigheden zichtbaar zijn.
+// De vakgebiedkeuze bepaalt welke projecten en vaardigheden zichtbaar zijn.
 export const focusAreas = [
   {
     id: 'ai',
     title: 'AI Engineering',
     introduction:
-      'Tijdens mijn afstudeerstage bij Siemens ontwikkelde ik een LLM-workflow voor offerteverwerking, met Python-validatie en menselijke controle. Mijn focus ligt op praktische AI-toepassingen.',
-    workDescription: 'Generatieve AI, AI-agents, machine learning en procesautomatisering.',
+      'Bij Siemens ontwikkelde ik een prototype dat met een taalmodel gegevens uit offerteaanvragen haalt. Python controleert de uitkomst en markeert twijfelgevallen voor een medewerker.',
   },
   {
     id: 'software',
     title: 'Software Engineering',
     introduction:
-      'Afgestudeerd in HBO-ICT: Software Engineering. Tijdens mijn stage bij Endeavour maakte ik deel uit van het team achter de Loods 5-webshop. Ik werkte aan frontend- en backendontwikkeling, API-endpoints en database- en CMS-koppelingen.',
-    workDescription:
-      'Frontend- en backendontwikkeling, API-endpoints en database- en CMS-koppelingen, toegepast aan de Loods 5-webshop.',
+      'Ik ontwikkel webapplicaties van frontend tot database. Tijdens mijn stage bij Endeavour werkte ik aan de Loods 5-webshop en koppelde ik de frontend aan het CMS en de database.',
   },
 ] as const
 
 export const pillars = [
   {
     id: 'ai',
-    number: '01',
     title: 'AI Engineering',
     description:
-      'Generatieve AI, Retrieval-Augmented Generation (RAG), AI-agents en machine learning toepassen om praktische oplossingen te bouwen.',
+      'Ik maak documenten doorzoekbaar met taalmodellen en bouw controles in zodat gebruikers antwoorden kunnen herleiden tot de bron.',
     linkLabel: 'Bekijk AI-projecten',
   },
   {
     id: 'software',
-    number: '02',
     title: 'Software Engineering',
     description:
-      'Front-end- en back-endontwikkeling, databases, API-integraties en CI/CD voor het bouwen van applicaties.',
+      'Ik bouw interfaces in React, ontwikkel API’s en koppel webapplicaties aan databases en contentbeheersystemen.',
     linkLabel: 'Bekijk softwareprojecten',
   },
 ] as const
@@ -90,18 +85,28 @@ interface ProjectDetailSection {
   note?: string
 }
 
-export interface Project {
+interface ProjectCardLink {
+  section: string
+  title: string
+  detail: string
+}
+
+export interface ProjectSummary {
   slug: string
   organization: string
   cardLabel?: string
+  cardTitle?: string
+  cardLinks: ProjectCardLink[]
   title: string
+  description: string
+}
+
+export interface Project extends ProjectSummary {
   context: string
   projectType: 'Minorproject' | 'Stageproject' | 'Eigen project'
-  description: string
   images?: readonly ProjectImage[]
   tags: string[]
   previewTags: string[]
-  previewAreas?: FocusArea[]
   focusAreas: FocusArea[]
   topics: string[]
   visual?: 'recommendation' | 'water'
@@ -124,14 +129,32 @@ export interface Project {
   takeaway: string
 }
 
+const timeReduction = '68,8%'
 export const featuredProject = {
   slug: 'siemens',
   organization: 'Siemens Buildings',
-  cardLabel: 'Siemens - afstudeerstagiair',
+  cardLabel: 'AI Engineer · Afstudeerstage',
+  cardLinks: [
+    {
+      section: 'architecture',
+      title: 'Documentverwerking',
+      detail: 'Van klantaanvraag naar gestructureerde data',
+    },
+    {
+      section: 'engineering',
+      title: 'Validatie met Python',
+      detail: 'Controle aan de hand van productdata',
+    },
+    {
+      section: 'results',
+      title: `${timeReduction} minder verwerkingstijd`,
+      detail: 'Bij de geëvalueerde testcases',
+    },
+  ],
   title: 'Offertes automatiseren met AI',
   context: 'Afstudeerstage — AI Engineer',
   description:
-    'Een Python/LLM-pipeline ontworpen en gebouwd die ongestructureerde klantaanvragen verwerkt, omzet naar gestructureerde informatie en de gegenereerde uitvoer valideert aan de hand van betrouwbare brondata.',
+    'Mijn prototype haalt met een taalmodel gegevens uit klantaanvragen. Python vergelijkt de uitkomst met productdata en legt twijfelgevallen voor aan een medewerker.',
   tags: [
     'Python',
     'LLMs',
@@ -144,19 +167,24 @@ export const featuredProject = {
   previewTags: ['Python', 'LLMs', 'Validatie', 'Human-in-the-Loop'],
   focusAreas: ['ai'] as const,
   topics: ['LLM-extractie', 'Procesautomatisering', 'Validatie'],
-  metric: '68,8%',
+  metric: timeReduction,
   images: siemensImages,
 }
 
 export const endeavourProject: Project = {
   slug: 'loods5',
   organization: 'Endeavour',
-  cardLabel: 'Endeavour - stagiair',
+  cardLabel: 'Endeavour · Stage',
+  cardLinks: [
+    { section: 'overview', title: 'De webshop', detail: 'Mijn rol in het team van Endeavour' },
+    { section: 'role', title: 'Frontend en backend', detail: 'API’s, database en CMS koppelen' },
+    { section: 'stack', title: 'Technologie', detail: 'React, TypeScript, Laravel en Strapi' },
+  ],
   title: 'Loods 5-webshop',
   projectType: 'Stageproject',
   context: 'Software Developer · Stage · 2024–2025',
   description:
-    'Als onderdeel van het team bij Endeavour werkte ik aan de Loods 5-webshop. Mijn stagewerk omvatte frontend- en backendontwikkeling, API-endpoints en het koppelen van database- en CMS-data aan de frontend.',
+    'Als onderdeel van het team bij Endeavour werkte ik aan de frontend en backend van de webshop. Ik ontwikkelde API-endpoints en koppelde de frontend aan de database en het CMS.',
   images: loods5Images,
   tags: ['React', 'TypeScript', 'SCSS', 'PHP', 'Laravel', 'REST APIs', 'Strapi CMS', 'MySQL'],
   previewTags: ['Frontend', 'Backend', 'REST APIs', 'Database / CMS'],
@@ -193,13 +221,31 @@ export const projects: Project[] = [
   {
     slug: 'idcp',
     organization: 'IDCP B.V.',
-    cardLabel: 'IDCP - MINOR',
+    cardLabel: 'IDCP · Minorproject',
+    cardTitle: 'CRM-analyse en aanbevelingen',
+    cardLinks: [
+      {
+        section: 'analytics',
+        title: 'Interactief dashboard',
+        detail: 'Klantgroepen en marktsegmenten',
+      },
+      {
+        section: 'recommendations',
+        title: 'Aanbevelingssystemen',
+        detail: 'Drie prototypes in Python',
+      },
+      {
+        section: 'sales-assistant',
+        title: 'AI Sales Assistant',
+        detail: 'Vragen stellen over klantgegevens',
+      },
+    ],
     images: idcpImages,
     title: 'AI-Powered CRM Analytics & Recommendation System',
     projectType: 'Minorproject',
     context: 'Minor Data Driven Business – AI Engineering',
     description:
-      'Historische CRM-data omzetten in inzichten voor sales en marketing. Drie Python-aanbevelingsprototypes onderzoeken relevante bedrijfsmatches; een full-stack dashboard en AI Sales Assistant maken klantgegevens toegankelijk.',
+      'Met een dashboard en een AI-assistent kan het salesteam klantgegevens verkennen. Ik onderzocht daarnaast drie manieren om op basis van CRM-data relevante bedrijven aan te bevelen.',
     tags: [
       'Python',
       'pandas',
@@ -216,7 +262,6 @@ export const projects: Project[] = [
       'Function Calling',
     ],
     focusAreas: ['ai', 'software'],
-    previewAreas: ['ai', 'software'],
     topics: ['Recommendation Systems', 'Data-analyse', 'Full-stack development', 'Generatieve AI'],
     previewTags: ['Python', 'Machine Learning', 'Recommendation Systems', 'pandas', 'Spring Boot'],
     overviewTitle: 'Van historische CRM-data naar bruikbare klantinzichten.',
@@ -448,10 +493,24 @@ export const projects: Project[] = [
     images: folioImages,
     organization: 'Persoonlijk project',
     title: 'Folio',
+    cardTitle: 'Documenten doorzoeken met AI',
+    cardLinks: [
+      { section: 'workflow', title: 'RAG', detail: 'Antwoorden met bron en paginanummer' },
+      {
+        section: 'agents',
+        title: 'AI-agents',
+        detail: 'Tool calling voor vier gespecialiseerde taken',
+      },
+      {
+        section: 'evaluation',
+        title: 'Tests en betrouwbaarheid',
+        detail: 'Controles in de backend en frontend',
+      },
+    ],
     projectType: 'Eigen project',
     context: 'Persoonlijk full-stack AI-project',
     description:
-      'Een Agentic AI & Document Intelligence Platform voor documentchat en vier gespecialiseerde AI-agents. RAG maakt PDF’s doorzoekbaar met bronverwijzingen; tool calling ondersteunt documentvergelijking, retourbeoordeling, factuurcontrole en klantenservice met fictieve bedrijfsgegevens.',
+      'Met Folio kun je vragen stellen over een pdf en de bron direct terugvinden. Vier AI-agents vergelijken documenten en helpen bij retouren, facturen en klantvragen met fictieve bedrijfsgegevens.',
     tags: [
       'Python',
       'RAG',
@@ -657,18 +716,21 @@ export const projects: Project[] = [
 export const experience = [
   {
     company: 'Siemens',
+    project: 'siemens',
     role: 'AI Engineer',
     type: 'Afstudeerstage',
     date: '2026',
     description:
-      'Een bestaand offerteproces geanalyseerd en een AI-oplossing voor automatisering ontwikkeld die LLM-extractie, gestructureerde data en deterministische validatie combineert.',
+      'Ik bracht het offerteproces in kaart, vergeleek taalmodellen en testte mijn prototype met representatieve klantaanvragen.',
   },
   {
     company: 'Endeavour',
+    project: 'loods5',
     role: 'Software Developer',
     type: 'Stage',
     date: '2024–2025',
-    description: endeavourProject.description,
+    description:
+      'In het team achter de Loods 5-webshop werkte ik aan de React-frontend, de API en de koppeling met het CMS.',
   },
 ]
 
@@ -717,6 +779,6 @@ export const skillGroups: { area: FocusArea; title: string; skills: string[] }[]
 ]
 
 export const about = [
-  'Ik ben recent afgestudeerd in HBO-ICT: Software Engineering aan de Hogeschool van Amsterdam. Mijn basis ligt in softwareontwikkeling. Tijdens mijn studie groeide mijn interesse in AI. Om mij hierin verder te ontwikkelen, volgde ik de minor Data Driven Business - AI Engineering. Daarmee heb ik mijn softwarekennis aangevuld met ervaring in generatieve AI en machine learning voor praktische toepassingen.',
-  'Wat mij motiveert, is het oplossen van complexe problemen en het bouwen van oplossingen die daadwerkelijk werken en waarde toevoegen. Ik vind het interessant om logica en technologie te combineren om praktische uitdagingen aan te pakken. Daarnaast ben ik nieuwsgierig naar nieuwe technologieën en verdiep ik mij graag in hoe deze werken en hoe ze toegepast kunnen worden. Ik blijf mezelf graag ontwikkelen en zoek naar mogelijkheden om mijn kennis te verbreden en nieuwe ideeën om te zetten in werkende oplossingen.',
+  'Ik ben Kaan, afgestudeerd in HBO-ICT aan de Hogeschool van Amsterdam. Ik begon met softwareontwikkeling. Tijdens mijn minor Data Driven Business ontdekte ik hoe ik machine learning en generatieve AI in mijn applicaties kon gebruiken.',
+  'Ik wil graag weten hoe mensen met de software werken die ik bouw. Bij Siemens vroeg ik het salesteam waar het verwerken van een offerte tijd kostte. Dat gesprek hielp me bepalen welke stappen ik kon automatiseren en wanneer een medewerker zelf moest kunnen beslissen.',
 ]

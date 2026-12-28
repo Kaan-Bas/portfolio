@@ -7,7 +7,7 @@ import {
   Mail,
   ShieldCheck,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { featuredProject, focusUrl, projectUrl } from '../data/portfolio'
 import {
   caseSections,
@@ -24,6 +24,7 @@ import { useFocus } from '../hooks/useFocus'
 
 export default function Siemens() {
   const { focus } = useFocus()
+  const { hash } = useLocation()
   return (
     <main id="main-content" tabIndex={-1}>
       <section className="case-hero container">
@@ -32,9 +33,8 @@ export default function Siemens() {
           Siemens Buildings<span className="eyebrow-divider">/</span>Afstudeerproject · 2026
         </p>
         <h1>
-          Offertes automatiseren
-          <br />
-          met AI<span className="accent">.</span>
+          {featuredProject.title}
+          <span className="accent">.</span>
         </h1>
         <p className="case-lead">
           Een AI-workflow om handmatig werk in een bestaand offerteproces te verminderen. De
@@ -56,7 +56,7 @@ export default function Siemens() {
           </div>
           <div className="case-hero-metric">
             <strong>
-              68,8%
+              {featuredProject.metric}
               <ArrowDown size={24} aria-hidden="true" />
             </strong>
             <p>
@@ -70,11 +70,7 @@ export default function Siemens() {
       </section>
 
       <div className="container case-gallery">
-        <ProjectGallery
-          images={featuredProject.images}
-          title={featuredProject.title}
-          variant="page"
-        />
+        <ProjectGallery images={featuredProject.images} title={featuredProject.title} />
       </div>
 
       <div className="case-body container">
@@ -84,6 +80,7 @@ export default function Siemens() {
             {caseSections.map((section, index) => (
               <Link
                 to={`${projectUrl(featuredProject.slug, focus)}#${section.id}`}
+                aria-current={hash === `#${section.id}` ? 'location' : undefined}
                 key={section.id}
               >
                 <span>0{index + 1}</span>
@@ -273,7 +270,7 @@ export default function Siemens() {
             <div className="result-panel">
               <p className="eyebrow">GEËVALUEERD PROTOTYPE</p>
               <strong>
-                68,8%
+                {featuredProject.metric}
                 <ArrowDown aria-hidden="true" />
               </strong>
               <h3>Minder verwerkingstijd</h3>

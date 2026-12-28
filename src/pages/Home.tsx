@@ -1,10 +1,11 @@
 import {
   ArrowDown,
   ArrowRight,
+  ArrowUpRight,
   Braces,
   ChevronDown,
-  ChevronUp,
   GraduationCap,
+  Linkedin,
   Sparkles,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -13,6 +14,7 @@ import {
   about,
   education,
   experience,
+  featuredProject,
   focusUrl,
   pillars,
   profile,
@@ -22,239 +24,220 @@ import {
   type FocusArea,
 } from '../data/portfolio'
 import { FocusFilters } from '../components/FocusNavigation'
-import { CodeVisual } from '../components/CodeVisual'
-import { FeaturedProject, SelectedProjects } from '../components/ProjectCards'
+import { ProjectCard } from '../components/ProjectCards'
 import { Contact } from '../components/Layout'
-import { ExternalLink, SectionHeading } from '../components/ui'
+import { ExternalLink } from '../components/ui'
 import { useFocus } from '../hooks/useFocus'
+import workspace from '../media/workspace.webp'
 
 const areaIcons: Record<FocusArea, typeof Sparkles> = {
   ai: Sparkles,
   software: Braces,
 }
-const previewProjectSlugs = ['folio', 'loods5']
+
+function Introduction() {
+  const { focus, selectedArea } = useFocus()
+  return (
+    <section className="hero container" aria-labelledby="hero-title">
+      <div className="hero-copy">
+        <p className="availability">{profile.availability}</p>
+        <h1 id="hero-title">
+          Vertalen van technologie <span className="accent">naar impact.</span>
+        </h1>
+        <p className="hero-introduction">{selectedArea?.introduction ?? profile.introduction}</p>
+        <div className="hero-actions">
+          <Link className="button button-primary" to={focusUrl(focus)}>
+            Bekijk mijn projecten
+            <ArrowDown size={18} aria-hidden="true" />
+          </Link>
+          <ExternalLink className="text-link" href={profile.linkedin}>
+            <Linkedin size={18} aria-hidden="true" /> LinkedIn
+          </ExternalLink>
+        </div>
+      </div>
+      <img
+        className="hero-image"
+        src={workspace}
+        width="1254"
+        height="1254"
+        fetchPriority="high"
+        alt="Laptop bij een raam met uitzicht op een Amsterdamse gracht"
+      />
+    </section>
+  )
+}
+
+const previewSlugs = ['folio', 'loods5']
 const homeProjects = [
-  ...previewProjectSlugs.flatMap((slug) => projects.filter((project) => project.slug === slug)),
-  ...projects.filter((project) => !previewProjectSlugs.includes(project.slug)),
+  ...previewSlugs.flatMap((slug) => projects.filter((project) => project.slug === slug)),
+  ...projects.filter((project) => !previewSlugs.includes(project.slug)),
 ]
 
-export default function Home() {
+function Work() {
   const { focus, selectedArea } = useFocus()
-  const [showAllProjects, setShowAllProjects] = useState(false)
-  const visibleProjects = homeProjects.filter(
-    (project) => focus === 'all' || project.focusAreas.includes(focus),
-  )
-  const previewProjects =
+  const [expanded, setExpanded] = useState(false)
+  const canExpand = focus === 'all' && homeProjects.length > previewSlugs.length
+  const visibleProjects = homeProjects.filter((project) =>
     focus === 'all'
-      ? visibleProjects.filter((project) => previewProjectSlugs.includes(project.slug))
-      : visibleProjects
-  const remainingProjects = visibleProjects.filter(
-    (project) => !previewProjects.some((previewProject) => previewProject.slug === project.slug),
+      ? expanded || previewSlugs.includes(project.slug)
+      : project.focusAreas.includes(focus),
   )
-  const projectsToShow = showAllProjects
-    ? [...previewProjects, ...remainingProjects]
-    : previewProjects
-  const hasMoreProjects = previewProjects.length < visibleProjects.length
-  const visibleSkills = skillGroups.filter(
-    (group) => focus === 'all' || group.area === focus,
-  )
-  const showFeatured = focus === 'all' || focus === 'ai'
+
   return (
-    <main id="main-content" className="home-page" tabIndex={-1}>
-      <section className="hero container" aria-labelledby="hero-title">
-        <div className="hero-copy">
-          <p className="eyebrow hero-eyebrow">
-            <span className="status-dot" />
-            Open voor een startende functie
-          </p>
-          <h1 id="hero-title">
-            {profile.name}
-            <span className="accent">.</span>
-          </h1>
-          <h2 className="hero-headline">{selectedArea?.title ?? profile.headline}</h2>
-          <p className="hero-introduction">{selectedArea?.introduction ?? profile.introduction}</p>
-          <div className="hero-actions">
-            <Link className="button button-primary" to={focusUrl(focus)}>
-              Bekijk mijn projecten
-              <ArrowDown size={17} aria-hidden="true" />
-            </Link>
-            <ExternalLink className="text-link" href={profile.linkedin}>
-              LinkedIn
-            </ExternalLink>
-          </div>
-        </div>
-        <CodeVisual />
-      </section>
+    <section
+      className="container home-section"
+      id="work"
+      tabIndex={-1}
+      aria-labelledby="work-title"
+    >
+      <div className="section-heading">
+        <h2 id="work-title">Projecten</h2>
+        <FocusFilters focus={focus} />
+      </div>
+      <p className="sr-only" role="status">
+        {selectedArea ? `Nu zichtbaar: ${selectedArea.title}` : 'Alle vakgebieden'}
+      </p>
+      <div className="selected-projects" id="project-list">
+        {focus !== 'software' && <ProjectCard project={featuredProject} />}
+        {visibleProjects.map((project) => (
+          <ProjectCard key={project.slug} project={project} />
+        ))}
+      </div>
+      {canExpand && (
+        <button
+          className="button projects-toggle"
+          type="button"
+          aria-expanded={expanded}
+          aria-controls="project-list"
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? 'Toon minder projecten' : 'Bekijk alle projecten'}
+          <ChevronDown size={18} aria-hidden="true" />
+        </button>
+      )}
+    </section>
+  )
+}
 
-      <section className="pillars-section home-section" aria-labelledby="pillars-title">
-        <div className="container">
-          <div className="pillar-intro">
-            <h2 id="pillars-title">Mijn technische achtergrond</h2>
-            <p>Algemene vaardigheden per vakgebied.</p>
-          </div>
-          <div className="pillar-grid">
-            {pillars.map((pillar) => {
-              const Icon = areaIcons[pillar.id]
-              return (
-                <article className="pillar" data-area={pillar.id} key={pillar.id}>
-                  <div className="pillar-heading">
-                    <span className="pillar-top">
-                      <Icon size={23} aria-hidden="true" />
-                    </span>
-                    <h3>{pillar.title}</h3>
-                  </div>
+function About() {
+  return (
+    <section
+      className="about-section home-section"
+      id="about"
+      tabIndex={-1}
+      aria-labelledby="about-title"
+    >
+      <div className="container about-grid">
+        <div className="about-copy">
+          <h2 id="about-title">Over mij</h2>
+          {about.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+        <div className="expertise">
+          {pillars.map((pillar) => {
+            const Icon = areaIcons[pillar.id]
+            return (
+              <article data-area={pillar.id} key={pillar.id}>
+                <Icon size={28} strokeWidth={1.6} aria-hidden="true" />
+                <div>
+                  <h3>{pillar.title}</h3>
                   <p>{pillar.description}</p>
-                  <Link className="pillar-link" to={focusUrl(pillar.id)}>
+                  <Link className="text-link" to={focusUrl(pillar.id)}>
                     {pillar.linkLabel}
-                    <ArrowRight size={15} aria-hidden="true" />
+                    <ArrowRight size={16} aria-hidden="true" />
                   </Link>
-                </article>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section className="work-section home-section" id="work" tabIndex={-1}>
-        <div className="container">
-          <SectionHeading
-            number="01"
-            eyebrow="Mijn werk"
-            title="Projecten"
-            description={selectedArea?.workDescription}
-          />
-          <FocusFilters focus={focus} />
-          <p className="focus-status" role="status">
-            {selectedArea ? `Nu zichtbaar: ${selectedArea.title}` : 'Alle projecten'}
-          </p>
-          {showFeatured && <FeaturedProject />}
-          {showFeatured && (
-            <div className="selected-heading">
-              <h3>{focus === 'ai' ? 'Meer AI-projecten' : 'Meer projecten'}</h3>
-            </div>
-          )}
-          <SelectedProjects items={projectsToShow} />
-          {hasMoreProjects && (
-            <button
-              className="projects-toggle"
-              type="button"
-              aria-expanded={showAllProjects}
-              aria-controls="project-list"
-              onClick={() => setShowAllProjects((current) => !current)}
-            >
-              {showAllProjects ? 'Toon minder projecten' : 'Bekijk alle projecten'}
-              {showAllProjects ? (
-                <ChevronUp size={16} aria-hidden="true" />
-              ) : (
-                <ChevronDown size={16} aria-hidden="true" />
-              )}
-            </button>
-          )}
-        </div>
-      </section>
-
-      <section className="about-section home-section" id="about" tabIndex={-1}>
-        <div className="container">
-          <SectionHeading number="02" eyebrow="Mijn aanpak" title="Over mij" />
-          <div className="about-grid">
-            <div>
-              <h3 className="about-focus">
-                Nieuwsgierig naar het proces.
-                <br />
-                Gericht op de oplossing<span className="accent">.</span>
-              </h3>
-            </div>
-            <div className="about-copy">
-              {about.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="experience-section home-section" id="experience" tabIndex={-1}>
-        <div className="container">
-          <SectionHeading number="03" eyebrow="Mijn achtergrond" title="Ervaring & opleiding" />
-          <div className="background-grid">
-            <div>
-              <h3 className="column-heading">Werkervaring</h3>
-              <div className="timeline">
-                {experience.map((item) => (
-                  <article className="timeline-item" key={item.company}>
-                    <div className="timeline-header">
-                      <h4>{item.company}</h4>
-                      <span>{item.date}</span>
-                    </div>
-                    <p className="timeline-role">
-                      {item.role}
-                      <span>{item.type}</span>
-                    </p>
-                    <p className="timeline-description">{item.description}</p>
-                    {item.company === 'Siemens' && (
-                      <Link
-                        className="text-link small-link"
-                        to={projectUrl('siemens', focus)}
-                      >
-                        Bekijk het afstudeerproject
-                        <ArrowRight size={15} aria-hidden="true" />
-                      </Link>
-                    )}
-                  </article>
-                ))}
-              </div>
-            </div>
-            <div className="education-column">
-              <h3 className="column-heading">Opleiding</h3>
-              <article className="education-card">
-                <GraduationCap size={25} aria-hidden="true" />
-                <p className="education-institution">{education.institution}</p>
-                <h4>{education.degree}</h4>
-                <p className="education-period">
-                  {education.period}
-                  <span>Afgestudeerd</span>
-                </p>
-                <div className="minor">
-                  <span className="eyebrow">Minor</span>
-                  <h4>{education.minor}</h4>
-                  <p>{education.minorPeriod}</p>
                 </div>
               </article>
-            </div>
-          </div>
+            )
+          })}
         </div>
-      </section>
+      </div>
+    </section>
+  )
+}
 
-      <section className="skills-section home-section" id="skills" tabIndex={-1}>
-        <div className="container">
-          <SectionHeading
-            number="04"
-            eyebrow="Waar ik mee werk"
-            title="Vaardigheden"
-          />
-          <FocusFilters focus={focus} section="skills" />
-          <div className={`skills-grid${focus === 'all' ? '' : ' is-focused'}`}>
-            {visibleSkills.map((group) => {
-              const Icon = areaIcons[group.area]
-              return (
-                <article className="skill-group" data-area={group.area} key={group.title}>
-                  <h3>
-                    <span className="skill-heading-icon">
-                      <Icon size={20} aria-hidden="true" />
-                    </span>
-                    {group.title}
-                  </h3>
-                  <ul>
-                    {group.skills.map((skill) => (
-                      <li key={skill}>{skill}</li>
-                    ))}
-                  </ul>
-                </article>
-              )
-            })}
-          </div>
+function Experience() {
+  const { focus } = useFocus()
+  return (
+    <section
+      className="container home-section experience-section"
+      id="experience"
+      tabIndex={-1}
+      aria-labelledby="experience-title"
+    >
+      <h2 id="experience-title">Ervaring &amp; opleiding</h2>
+      <div className="background-grid">
+        <div className="timeline">
+          {experience.map((item) => (
+            <article key={item.company}>
+              <span>{item.date}</span>
+              <div>
+                <h3>
+                  <Link to={projectUrl(item.project, focus)}>
+                    {item.company}
+                    <ArrowUpRight size={20} aria-hidden="true" />
+                  </Link>
+                </h3>
+                <p className="role">
+                  {item.role} · {item.type}
+                </p>
+                <p>{item.description}</p>
+              </div>
+            </article>
+          ))}
         </div>
-      </section>
+        <article className="education">
+          <GraduationCap size={32} strokeWidth={1.6} aria-hidden="true" />
+          <h3>{education.institution}</h3>
+          <p>{education.degree}</p>
+          <span>{education.period} · Afgestudeerd</span>
+          <h4>Minor</h4>
+          <p>{education.minor}</p>
+          <span>{education.minorPeriod}</span>
+        </article>
+      </div>
+    </section>
+  )
+}
+
+function Skills() {
+  const { focus } = useFocus()
+  return (
+    <section
+      className="container home-section skills-section"
+      id="skills"
+      tabIndex={-1}
+      aria-labelledby="skills-title"
+    >
+      <div className="section-heading">
+        <h2 id="skills-title">Vaardigheden</h2>
+        <FocusFilters focus={focus} section="skills" />
+      </div>
+      {skillGroups
+        .filter((group) => focus === 'all' || group.area === focus)
+        .map((group) => (
+          <article className="skill-group" data-area={group.area} key={group.title}>
+            <h3>{group.title}</h3>
+            <ul>
+              {group.skills.map((skill) => (
+                <li key={skill}>{skill}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+    </section>
+  )
+}
+
+export default function Home() {
+  return (
+    <main id="main-content" className="home-page" tabIndex={-1}>
+      <Introduction />
+      <Work />
+      <About />
+      <Experience />
+      <Skills />
       <Contact />
     </main>
   )

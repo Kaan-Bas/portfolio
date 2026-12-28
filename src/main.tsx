@@ -4,6 +4,8 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import './fonts.css'
 import './styles.css'
+import './gallery.css'
+import './cases.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

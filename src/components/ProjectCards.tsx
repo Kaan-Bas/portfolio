@@ -1,93 +1,115 @@
-import { ArrowRight } from 'lucide-react'
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Bot,
+  ChartColumn,
+  ChartLine,
+  CodeXml,
+  FileSearch,
+  Layers3,
+  Network,
+  Search,
+  ShieldCheck,
+  ShoppingBag,
+  Timer,
+  Workflow,
+  type LucideIcon,
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { featuredProject, projects, projectUrl, type Project } from '../data/portfolio'
-import { Tags } from './ui'
-import { ProjectGallery } from './ProjectGallery'
+import { featuredProject, projectUrl, type ProjectSummary } from '../data/portfolio'
 import { useFocus } from '../hooks/useFocus'
+import siemensLogo from '../media/logos/siemens.svg'
+import loodsLogo from '../media/logos/loods5.svg'
 
-export function FeaturedProject() {
-  const { focus } = useFocus()
-  const path = projectUrl(featuredProject.slug, focus)
-  return (
-    <article className="featured-project">
-      <div className="featured-main">
-        <div className="project-overline">
-          <span>UITGELICHT PROJECT</span>
-        </div>
-        <div className="featured-copy">
-          <p className="company-label">{featuredProject.cardLabel}</p>
-          <h3>
-            <Link to={path}>{featuredProject.title}</Link>
-          </h3>
-          <p className="featured-description">{featuredProject.description}</p>
-        </div>
-        <div className="featured-actions">
-          <Tags items={featuredProject.previewTags} areas={featuredProject.focusAreas} />
-          <div className="featured-cta">
-            <Link className="button button-primary" to={path}>
-              Bekijk de casestudy
-              <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-      </div>
-      <div className="featured-preview">
-        <ProjectGallery images={featuredProject.images} title={featuredProject.organization} />
-        <div className="featured-result">
-          <div className="result-label">
-            <span className="status-dot" />
-            GEMETEN RESULTAAT
-          </div>
-          <div className="metric">{featuredProject.metric}</div>
-          <p>
-            Minder verwerkingstijd
-            <br />
-            <span>bij de geëvalueerde testcases</span>
-          </p>
-        </div>
-      </div>
-    </article>
-  )
+const sectionIcons: Record<string, LucideIcon> = {
+  architecture: FileSearch,
+  engineering: ShieldCheck,
+  results: Timer,
+  workflow: Search,
+  agents: Bot,
+  evaluation: ShieldCheck,
+  overview: ShoppingBag,
+  role: CodeXml,
+  stack: Layers3,
+  analytics: ChartColumn,
+  recommendations: Network,
+  'sales-assistant': Bot,
 }
 
-export function ProjectCard({ project }: { project: Project }) {
+function ProjectBrand({ slug, organization }: { slug: string; organization: string }) {
+  switch (slug) {
+    case 'siemens':
+      return <img src={siemensLogo} alt="Siemens" />
+    case 'loods5':
+      return <img src={loodsLogo} alt="Loods 5" />
+    case 'folio':
+      return (
+        <span className="folio-mark">
+          <BookOpen aria-hidden="true" />
+          folio<span>.</span>
+        </span>
+      )
+    case 'idcp':
+      return (
+        <span className="idcp-mark">
+          <ChartLine aria-hidden="true" />
+          IDCP
+        </span>
+      )
+    default:
+      return <span>{organization}</span>
+  }
+}
+
+export function ProjectCard({ project }: { project: ProjectSummary }) {
   const { focus } = useFocus()
   const path = projectUrl(project.slug, focus)
+  const isFeatured = project.slug === featuredProject.slug
+  const title = project.cardTitle ?? project.title
+  const action = isFeatured ? 'Bekijk de casestudy' : 'Bekijk project'
+
   return (
-    <article className="project-card">
-      <div className="project-card-header">
-        <div className="project-overline">
-          <span>{project.cardLabel ?? project.organization}</span>
-        </div>
-        <h3>
-          <Link to={path}>{project.title}</Link>
-        </h3>
-      </div>
-      <ProjectGallery images={project.images} title={project.title} />
+    <article className="project-card" data-project={project.slug}>
+      <Link
+        to={path}
+        className="project-brand"
+        aria-label={`${project.organization} – ${project.title}`}
+      >
+        <ProjectBrand slug={project.slug} organization={project.organization} />
+        <ArrowUpRight aria-hidden="true" size={21} />
+      </Link>
       <div className="project-card-body">
-        <p className="project-description">{project.description}</p>
-        <Tags items={project.previewTags} areas={project.previewAreas ?? project.focusAreas} />
-        <div className="project-card-bottom">
-          <Link to={path} aria-label={`Bekijk project: ${project.title}`}>
-            Bekijk project
-            <ArrowRight size={17} aria-hidden="true" />
-          </Link>
+        <div className="project-summary">
+          <h3>{title}</h3>
+          <p className="project-role">{project.cardLabel ?? project.organization}</p>
+          <p className="project-description">{project.description}</p>
         </div>
+        <ul className="project-highlights" aria-label={`Onderdelen van ${project.title}`}>
+          {project.cardLinks.map(({ section, title, detail }) => {
+            const Icon = sectionIcons[section] ?? Workflow
+            return (
+              <li key={section}>
+                <Link to={`${path}#${section}`}>
+                  <Icon size={23} strokeWidth={1.7} aria-hidden="true" />
+                  <span>
+                    <strong>{title}</strong>
+                    {detail}
+                  </span>
+                  <ArrowRight size={17} aria-hidden="true" />
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+        <Link
+          className="project-link"
+          to={path}
+          aria-label={isFeatured ? undefined : `${action}: ${project.title}`}
+        >
+          {action} <ArrowRight size={19} aria-hidden="true" />
+        </Link>
       </div>
     </article>
   )
 }
-
-export function SelectedProjects({ items = projects }: { items?: Project[] }) {
-  return (
-    <div
-      className={`selected-projects${items.length === 1 ? ' is-single' : ''}`}
-      id="project-list"
-    >
-      {items.map((project) => (
-        <ProjectCard key={project.slug} project={project} />
-      ))}
-    </div>
-  )
-}
-
