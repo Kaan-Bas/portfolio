@@ -11,7 +11,7 @@ export const profile = {
   name: 'Kaan Bas',
   availability: 'Open voor een startersfunctie',
   introduction:
-    'Ik heb ervaring met software engineering en AI. Het liefst bouw ik zelf aan een idee, probeer ik verschillende dingen uit en ontdek ik gaandeweg wat werkt.',
+    'Wat mij aanspreekt aan software engineering en AI is de mogelijkheid om met technologie een verschil te maken. Ik los graag complexe problemen op en ben van nature nieuwsgierig naar wat er nog meer mogelijk is.',
   email: 'kaan.bas762@gmail.com',
   linkedin: 'https://www.linkedin.com/in/kaan-bas-62225a420',
   github: 'https://github.com/Kaan-Bas',
@@ -20,7 +20,7 @@ export const profile = {
 
 export const navigation = [
   { label: 'Projecten', id: 'work' },
-  { label: 'Vaardigheden', id: 'skills' },
+  { label: 'Expertise', id: 'skills' },
   { label: 'Over mij', id: 'about' },
   { label: 'Ervaring', id: 'experience' },
   { label: 'Contact', id: 'contact' },
@@ -37,36 +37,19 @@ export function projectUrl(slug: string, focus: FocusFilter) {
   return `/${slug}${focus === 'all' ? '' : `?focus=${focus}`}`
 }
 
-// De vakgebiedkeuze bepaalt welke projecten en vaardigheden zichtbaar zijn.
+// De vakgebiedkeuze bepaalt welke projecten zichtbaar zijn.
 export const focusAreas = [
-  {
-    id: 'ai',
-    title: 'AI Engineering',
-    introduction:
-      'Met mijn achtergrond in software engineering ben ik vooral benieuwd naar wat AI mogelijk maakt. Dat ontdek ik het liefst door zelf te bouwen en te experimenteren.',
-  },
   {
     id: 'software',
     title: 'Software Engineering',
     introduction:
       'Wat ik leuk vind aan software engineering is dat ik een idee zelf kan uitwerken tot iets dat werkt. Daarbij combineer ik graag mijn ervaring met softwareontwikkeling en AI.',
   },
-] as const
-
-export const pillars = [
   {
     id: 'ai',
     title: 'AI Engineering',
-    description:
-      'Ik maak documenten doorzoekbaar met taalmodellen en bouw controles in zodat gebruikers antwoorden kunnen herleiden tot de bron.',
-    linkLabel: 'Bekijk AI-projecten',
-  },
-  {
-    id: 'software',
-    title: 'Software Engineering',
-    description:
-      'Ik bouw interfaces in React, ontwikkel API’s en koppel webapplicaties aan databases en contentbeheersystemen.',
-    linkLabel: 'Bekijk softwareprojecten',
+    introduction:
+      'Met mijn achtergrond in software engineering ben ik vooral benieuwd naar wat AI mogelijk maakt. Dat ontdek ik het liefst door zelf te bouwen en te experimenteren.',
   },
 ] as const
 
@@ -744,38 +727,15 @@ export const education = {
 
 export const skillGroups = [
   {
-    area: 'ai',
-    title: 'AI Engineering',
-    description:
-      'Ik bouw AI-toepassingen waarin je antwoorden kunt controleren. Stel je in Folio een vraag over een pdf, dan zie je meteen welke passages het antwoord onderbouwen.',
-    skills: [
-      'Taalmodellen (LLM’s) en prompt engineering',
-      'RAG, embeddings en semantisch zoeken',
-      'AI-agents bouwen met Copilot Studio en LangChain',
-      'Data-analyse en machine learning met Python',
-    ],
-    tools: [
-      { name: 'Python', icon: 'python' },
-      { name: 'OpenAI', icon: 'openai' },
-      { name: 'Gemini', icon: 'gemini-color' },
-      { name: 'Claude', icon: 'claude-color' },
-      { name: 'Copilot Studio', icon: 'copilot-studio' },
-      { name: 'LangChain', icon: 'langchain-color' },
-      { name: 'pandas', icon: 'pandas' },
-      { name: 'scikit-learn', icon: 'scikitlearn' },
-    ],
-  },
-  {
     area: 'software',
     title: 'Software Engineering',
     description:
-      'Ik bouw webapplicaties van interface tot database. Voor IDCP werkte ik aan een assistent die via een Spring Boot API klantgegevens ophaalt en in React toont.',
+      'Ik haal plezier uit het vertalen van complexe vraagstukken naar praktische softwareoplossingen. Daarbij besteed ik aandacht aan een doordachte architectuur, onderhoudbare code en gebruiksvriendelijkheid.',
     skills: [
-      'REST API’s bouwen met Spring Boot en Node.js',
-      'React-interfaces met JavaScript en TypeScript',
-      'Responsieve pagina’s met HTML en CSS',
-      'Relationele databases ontwerpen en SQL schrijven',
-      'Werken met Docker, Git en GitLab CI/CD',
+      'Software ontwerpen en bouwen op basis van gebruikersbehoeften',
+      'Gebruiksvriendelijke interfaces bouwen voor mobiel en desktop',
+      'Databases ontwerpen en verbanden tussen gegevens vastleggen',
+      'Het testen en uitrollen van software automatiseren',
     ],
     tools: [
       { name: 'Java', icon: 'java' },
@@ -792,9 +752,32 @@ export const skillGroups = [
       { name: 'Git', icon: 'git' },
     ],
   },
+  {
+    area: 'ai',
+    title: 'AI Engineering',
+    description:
+      'Ik ontwikkel graag AI toepassingen die processen automatiseren en complexe problemen helpen oplossen. Daarbij ben ik geïnteresseerd in zowel de mogelijkheden als de grenzen van AI.',
+    skills: [
+      'LLM’s en prompt engineering inzetten om taken sneller uit te voeren',
+      'AI-agents bouwen om bedrijfsprocessen te automatiseren',
+      'AI integreren in bestaande applicaties en systemen',
+      'De kwaliteit en betrouwbaarheid van AI-uitkomsten beoordelen',
+    ],
+    tools: [
+      { name: 'Python', icon: 'python' },
+      { name: 'OpenAI', icon: 'openai' },
+      { name: 'Gemini', icon: 'gemini-color' },
+      { name: 'Claude', icon: 'claude-color' },
+      { name: 'Copilot Studio', icon: 'copilot-studio' },
+      { name: 'LangChain', icon: 'langchain-color' },
+      { name: 'pandas', icon: 'pandas' },
+      { name: 'scikit-learn', icon: 'scikitlearn' },
+    ],
+  },
 ] as const
 
 export const about = [
-  'Ik ben Kaan, afgestudeerd in HBO-ICT aan de Hogeschool van Amsterdam. Ik begon met softwareontwikkeling. Tijdens mijn minor Data Driven Business ontdekte ik hoe ik machine learning en generatieve AI in mijn applicaties kon gebruiken.',
-  'Ik wil graag weten hoe mensen met de software werken die ik bouw. Bij Siemens vroeg ik het salesteam waar het verwerken van een offerte tijd kostte. Dat gesprek hielp me bepalen welke stappen ik kon automatiseren en wanneer een medewerker zelf moest kunnen beslissen.',
+  'Ik ben Kaan, afgestudeerd in HBO-ICT aan de Hogeschool van Amsterdam. Ik begon met softwareontwikkeling omdat ik het leuk vond om problemen op te lossen door zelf applicaties te bouwen. Tijdens mijn minor Data Driven Business maakte ik kennis met AI Engineering. Daar ontdekte ik hoe je AI-modellen kunt integreren in software en hoe interessant ik die combinatie vind.',
+  'Als iets me nieuwsgierig maakt, wil ik graag begrijpen hoe het werkt. Ik leer het liefst door zelf aan de slag te gaan en verschillende ideeën uit te proberen. Het meeste plezier haal ik uit het moment waarop een idee dat ik eerst alleen in mijn hoofd had, echt begint te werken.',
+  'Nu ik ben afgestudeerd, wil ik me verder ontwikkelen in software engineering en AI. Ik zoek een team waarin ik van ervaren collega’s kan leren en steeds meer verantwoordelijkheid kan nemen voor de software die we samen bouwen.',
 ]

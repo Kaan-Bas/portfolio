@@ -10,8 +10,6 @@
   --accent: #9c502d;
   --accent-line: #dbbda7;
   --accent-surface: #f6e8db;
-  --leaf: #476043;
-  --leaf-surface: #e8ede2;
   --heading: 'Manrope Variable', 'Segoe UI', sans-serif;
   --display: Georgia, 'Times New Roman', serif;
   --gutter: clamp(24px, 6vw, 100px);
@@ -297,7 +295,7 @@ section[tabindex='-1']:focus {
   gap: 12px;
   font-size: 14px;
   font-weight: 500;
-  color: var(--leaf);
+  color: var(--coffee);
 }
 .availability::before {
   content: '';
@@ -305,8 +303,8 @@ section[tabindex='-1']:focus {
   height: 9px;
   border-radius: 50%;
   margin-left: 4px;
-  background: #5b8252;
-  box-shadow: 0 0 0 4px #5b825222;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-surface);
 }
 .hero h1 {
   margin-left: -0.05em;
@@ -670,11 +668,10 @@ section[tabindex='-1']:focus {
 }
 
 /* Background */
-h3 a:hover,
-.expertise .text-link {
+h3 a:hover {
   color: var(--accent);
 }
-.about-grid p,
+.about-copy p,
 .background-grid p {
   color: var(--muted);
   font-size: 17px;
@@ -682,17 +679,18 @@ h3 a:hover,
 .about-section {
   background: var(--surface-soft);
 }
-.about-grid,
 .background-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: clamp(50px, 8vw, 135px);
 }
-.about-grid h3,
 .background-grid h3,
 .skill-group h3 {
   font-size: clamp(22px, 1.9vw, 27px);
   font-weight: 660;
+}
+.about-copy {
+  max-width: 760px;
 }
 .about-copy h2 {
   margin-bottom: 30px;
@@ -702,28 +700,6 @@ h3 a:hover,
 }
 .about-copy p + p {
   margin-top: 20px;
-}
-.expertise article {
-  display: flex;
-  gap: 20px;
-}
-.expertise article + article {
-  margin-top: 28px;
-  padding-top: 30px;
-  border-top: 1px solid #d6cec3;
-}
-.expertise article > svg {
-  margin-top: 3px;
-  color: var(--accent);
-}
-.expertise [data-area='software'] > svg {
-  color: var(--leaf);
-}
-.expertise p {
-  margin-top: 12px;
-}
-.expertise .text-link {
-  margin-top: 12px;
 }
 .background-grid {
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
@@ -764,18 +740,18 @@ h3 a:hover,
   color: var(--accent);
 }
 .education {
-  background: var(--leaf-surface);
+  background: var(--surface-soft);
   border-radius: 14px;
   padding: clamp(28px, 3.2vw, 46px);
 }
 .education svg {
   margin-bottom: 20px;
-  color: var(--leaf);
+  color: var(--coffee);
 }
 .education h4 {
   margin-top: 24px;
   padding-top: 24px;
-  border-top: 1px solid #cbd4c3;
+  border-top: 1px solid var(--accent-line);
   font-size: 20px;
 }
 .education p {
@@ -790,18 +766,12 @@ h3 a:hover,
   gap: 24px;
 }
 .skill-group {
-  --skill-color: var(--accent);
-  --skill-tint: var(--accent-surface);
   display: grid;
   gap: 30px;
   padding: clamp(24px, 3vw, 42px);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
-}
-.skill-group[data-area='software'] {
-  --skill-color: var(--leaf);
-  --skill-tint: var(--leaf-surface);
 }
 .skill-group h3 {
   display: flex;
@@ -812,8 +782,8 @@ h3 a:hover,
   box-sizing: content-box;
   padding: 11px;
   border-radius: 12px;
-  background: var(--skill-tint);
-  color: var(--skill-color);
+  background: var(--accent-surface);
+  color: var(--accent);
 }
 .skill-group p {
   margin-block: 20px 24px;
@@ -832,7 +802,7 @@ h3 a:hover,
 }
 .skill-list svg {
   margin-top: 0.2em;
-  color: var(--skill-color);
+  color: var(--accent);
 }
 .skill-tools {
   display: flex;
@@ -935,7 +905,7 @@ h3 a:hover,
   text-align: center;
   padding: 14px 20px;
   color: var(--surface);
-  background: #384933;
+  background: var(--coffee);
   font-size: 15px;
   border-radius: 8px;
   box-shadow: 0 3px 16px #28191025;
@@ -984,11 +954,10 @@ h3 a:hover,
     padding-inline: 17px;
     gap: 12px;
   }
-  .about-grid p,
+  .about-copy p,
   .background-grid p {
     font-size: 16px;
   }
-  .about-grid,
   .background-grid {
     gap: 44px;
   }
@@ -1039,12 +1008,8 @@ h3 a:hover,
   .hero-actions .button {
     padding: 13px;
   }
-  .about-grid,
   .background-grid {
     gap: 34px;
-  }
-  .expertise article {
-    gap: 12px;
   }
   .timeline article {
     grid-template-columns: minmax(0, 1fr);
@@ -1136,7 +1101,6 @@ h3 a:hover,
     gap: 16px;
     font-size: clamp(12px, 3.45vw, 14px);
   }
-  .about-grid,
   .background-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1146,13 +1110,6 @@ h3 a:hover,
   }
   .about-copy h2 {
     margin-bottom: 22px;
-  }
-  .expertise article {
-    gap: 16px;
-  }
-  .expertise article > svg {
-    width: 24px;
-    height: 24px;
   }
   .background-grid {
     margin-top: 28px;

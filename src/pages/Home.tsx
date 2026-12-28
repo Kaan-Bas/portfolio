@@ -1,6 +1,5 @@
 import {
   ArrowDown,
-  ArrowRight,
   ArrowUpRight,
   Braces,
   Check,
@@ -17,7 +16,6 @@ import {
   experience,
   featuredProject,
   focusUrl,
-  pillars,
   profile,
   skillGroups,
   projects,
@@ -128,31 +126,11 @@ function About() {
       tabIndex={-1}
       aria-labelledby="about-title"
     >
-      <div className="container about-grid">
-        <div className="about-copy">
-          <h2 id="about-title">Over mij</h2>
-          {about.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
-        <div className="expertise">
-          {pillars.map((pillar) => {
-            const Icon = areaIcons[pillar.id]
-            return (
-              <article data-area={pillar.id} key={pillar.id}>
-                <Icon size={28} strokeWidth={1.6} aria-hidden="true" />
-                <div>
-                  <h3>{pillar.title}</h3>
-                  <p>{pillar.description}</p>
-                  <Link className="text-link" to={focusUrl(pillar.id)}>
-                    {pillar.linkLabel}
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-            )
-          })}
-        </div>
+      <div className="container about-copy">
+        <h2 id="about-title">Over mij</h2>
+        {about.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
       </div>
     </section>
   )
@@ -203,7 +181,6 @@ function Experience() {
 }
 
 function Skills() {
-  const { focus } = useFocus()
   return (
     <section
       className="container home-section skills-section"
@@ -212,48 +189,39 @@ function Skills() {
       aria-labelledby="skills-title"
     >
       <div className="section-heading">
-        <h2 id="skills-title">Vaardigheden</h2>
-        <FocusFilters focus={focus} section="skills" />
+        <h2 id="skills-title">Expertise</h2>
       </div>
       <div className="skill-groups">
-        {skillGroups
-          .filter((group) => focus === 'all' || group.area === focus)
-          .map(({ area, title, description, skills, tools }) => {
-            const Icon = areaIcons[area]
-            return (
-              <article className="skill-group" data-area={area} key={area}>
-                <div>
-                  <h3>
-                    <Icon size={28} strokeWidth={1.7} aria-hidden="true" />
-                    {title}
-                  </h3>
-                  <p>{description}</p>
-                  <ul className="skill-list">
-                    {skills.map((skill) => (
-                      <li key={skill}>
-                        <Check size={17} aria-hidden="true" />
-                        {skill}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <ul className="skill-tools" aria-label={`Technologieën voor ${title}`}>
-                  {tools.map(({ name, icon }) => (
-                    <li key={name}>
-                      <img
-                        src={`/skills/${icon}.svg`}
-                        alt=""
-                        width="34"
-                        height="34"
-                        loading="lazy"
-                      />
-                      {name}
+        {skillGroups.map(({ area, title, description, skills, tools }) => {
+          const Icon = areaIcons[area]
+          return (
+            <article className="skill-group" data-area={area} key={area}>
+              <div>
+                <h3>
+                  <Icon size={28} strokeWidth={1.7} aria-hidden="true" />
+                  {title}
+                </h3>
+                <p>{description}</p>
+                <ul className="skill-list">
+                  {skills.map((skill) => (
+                    <li key={skill}>
+                      <Check size={17} aria-hidden="true" />
+                      {skill}
                     </li>
                   ))}
                 </ul>
-              </article>
-            )
-          })}
+              </div>
+              <ul className="skill-tools" aria-label={`Technologieën voor ${title}`}>
+                {tools.map(({ name, icon }) => (
+                  <li key={name}>
+                    <img src={`/skills/${icon}.svg`} alt="" width="34" height="34" loading="lazy" />
+                    {name}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          )
+        })}
       </div>
     </section>
   )

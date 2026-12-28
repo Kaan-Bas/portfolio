@@ -144,9 +144,9 @@ test('keyboard skip link and mobile navigation', async ({ page, isMobile }) => {
     await toggle.click()
     await page
       .getByRole('navigation', { name: 'Hoofdnavigatie' })
-      .getByRole('link', { name: 'Vaardigheden' })
+      .getByRole('link', { name: 'Expertise' })
       .click()
-    await expect(page.getByRole('heading', { name: 'Vaardigheden', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Expertise', exact: true })).toBeVisible()
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
   }
 })
@@ -432,7 +432,7 @@ test('project case studies offer numbered navigation and shareable section links
 test('skills follow projects and pair examples with local technology icons', async ({ page }) => {
   await page.goto('/#skills')
   const skills = page.locator('#work + #skills')
-  await expect(skills.getByRole('heading', { name: 'Vaardigheden' })).toBeInViewport()
+  await expect(skills.getByRole('heading', { name: 'Expertise' })).toBeInViewport()
   await expect(skills.locator('[data-area="ai"]')).toContainText('Folio')
   await expect(skills.locator('[data-area="software"]')).toContainText('IDCP')
   await expect(skills.locator('[data-area="ai"] .skill-tools li')).toHaveText([
@@ -548,14 +548,15 @@ test('recruiters can choose a discipline, reload it and reset the view', async (
   const work = page.locator('#work')
   const skills = page.locator('#skills')
   const projectFilters = page.getByRole('navigation', { name: 'Filter projecten op vakgebied' })
-  await expect(projectFilters.getByRole('link')).toHaveText(['Alles', 'AI Engineering', 'Software Engineering'])
+  await expect(projectFilters.getByRole('link')).toHaveText(['Alles', 'Software Engineering', 'AI Engineering'])
   await expect(skills.getByRole('heading', { level: 3 })).toHaveCount(2)
-  await expect(skills.locator('[data-area="ai"]')).toContainText('machine learning')
-  await page.getByRole('link', { name: 'Bekijk softwareprojecten', exact: true }).click()
+  await expect(skills.locator('[data-area="ai"]')).toContainText('AI-agents')
+  await projectFilters.getByRole('link', { name: 'Software Engineering', exact: true }).click()
   await page.reload()
   await expect(projectFilters.getByRole('link', { name: 'Software Engineering', exact: true })).toHaveAttribute('aria-current', 'true')
   await expect(skills).toContainText('SQL')
   await expect(skills).toContainText('Docker')
+  await expect(skills.getByRole('heading', { level: 3 })).toHaveCount(2)
 
   await projectFilters.getByRole('link', { name: 'Software Engineering', exact: true }).click()
   await expect(work.getByRole('heading', { name: 'Projecten', exact: true })).toBeVisible()
@@ -605,20 +606,18 @@ test('recruiters can choose a discipline, reload it and reset the view', async (
   if (isMobile) await page.getByRole('button', { name: 'Navigatie openen' }).click()
   await page
     .getByRole('navigation', { name: 'Hoofdnavigatie' })
-    .getByRole('link', { name: 'Vaardigheden' })
+    .getByRole('link', { name: 'Expertise' })
     .click()
   await expect(page).toHaveURL(/\?focus=ai#skills$/)
   await expect(skills.getByRole('heading', { name: 'AI Engineering', exact: true })).toBeVisible()
 
-  await page
-    .getByRole('navigation', { name: 'Filter vaardigheden op vakgebied' })
-    .getByRole('link', { name: 'Alles', exact: true })
-    .click()
-  await expect(page).toHaveURL('/#skills')
-  await expect(skills.getByRole('heading', { level: 3 })).toHaveCount(2)
-  await page.goBack()
-  await expect(page).toHaveURL(/\?focus=ai#skills$/)
-  await expect(skills.getByRole('heading', { level: 3 })).toHaveCount(1)
+  const areas = ['Software Engineering', 'AI Engineering']
+  await expect(skills.getByRole('navigation')).toHaveCount(0)
+  await expect(skills.getByRole('heading', { level: 3 })).toHaveText(areas)
+  await expect(page.locator('#about h3')).toHaveCount(0)
+  await expect(page.locator('#about')).toContainText('Data Driven Business')
+  await projectFilters.getByRole('link', { name: 'Alles', exact: true }).click()
+  await expect(page).toHaveURL('/#work')
 })
 
 test('all portfolio pages have no WCAG A/AA violations', async ({ page }) => {

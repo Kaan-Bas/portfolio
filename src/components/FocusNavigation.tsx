@@ -1,23 +1,14 @@
 import { Link } from 'react-router-dom'
 import { focusAreas, focusUrl, type FocusFilter } from '../data/portfolio'
 
-export function FocusFilters({
-  focus,
-  section = 'work',
-}: {
-  focus: FocusFilter
-  section?: 'work' | 'skills'
-}) {
+export function FocusFilters({ focus }: { focus: FocusFilter }) {
   const options = [{ id: 'all', title: 'Alles' }, ...focusAreas] as const
   return (
-    <nav
-      className="focus-filters"
-      aria-label={`Filter ${section === 'work' ? 'projecten' : 'vaardigheden'} op vakgebied`}
-    >
+    <nav className="focus-filters" aria-label="Filter projecten op vakgebied">
       {options.map((option) => (
         <Link
           key={option.id}
-          to={focusUrl(option.id, section)}
+          to={focusUrl(option.id)}
           aria-current={focus === option.id ? 'true' : undefined}
         >
           {option.title}
