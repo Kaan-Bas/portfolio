@@ -159,7 +159,7 @@ export const featuredProject = {
 export const endeavourProject: Project = {
   slug: 'loods5',
   organization: 'Endeavour',
-  cardLabel: 'Endeavour · Full-stack development',
+  cardLabel: 'Stage · Full-stack development',
   cardLinks: [
     { section: 'overview', title: 'De webshop', detail: 'Mijn rol in het team van Endeavour' },
     { section: 'role', title: 'Frontend en backend', detail: 'API’s, database en CMS koppelen' },
