@@ -272,7 +272,8 @@ section[tabindex='-1']:focus {
   align-items: center;
   min-height: calc(100vh - var(--header-height));
   min-height: calc(100dvh - var(--header-height));
-  padding-block: clamp(26px, 3.6vw, 54px);
+  --hero-padding: clamp(26px, 3.6vw, 54px);
+  padding-block: calc(var(--hero-padding) - 8px) calc(var(--hero-padding) + 8px);
 }
 .hero-copy {
   display: flex;
@@ -955,7 +956,7 @@ h3 a:hover {
 
 @media (min-width: 1081px) and (max-height: 850px) {
   .hero {
-    padding-block: clamp(29px, 4.56vh, 38px);
+    --hero-padding: clamp(29px, 4.56vh, 38px);
   }
   .hero-image {
     max-height: max(440px, 61vh);
